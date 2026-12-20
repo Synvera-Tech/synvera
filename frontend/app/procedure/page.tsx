@@ -226,6 +226,9 @@ function ProcedureContent({
             onProceduresChange={procedureState.handleProceduresChange}
             onSearch={procedureState.setSearchQuery}
             initialQuery={initialQuery}
+            principalCode={calculation?.principal_procedure.cbhpm_code ?? null}
+            codeQuantities={codeQuantities}
+            onCodeQuantityChange={setCodeQuantity}
           />
 
           {(() => {
