@@ -12,6 +12,7 @@ interface SelectedCodesPanelProps {
   onAccessRouteChange: (route: AccessRouteType) => void;
 }
 
+
 export function SelectedCodesPanel({
   allCbhpmCodes,
   selectedCodes,
@@ -81,7 +82,7 @@ export function SelectedCodesPanel({
                   type="button"
                   onClick={() => onToggleCode(c.code)}
                   aria-label={`Remover ${c.code}`}
-                  className="mt-0.5 shrink-0 text-stone-300 hover:text-red-400 dark:text-stone-600"
+                  className="mt-0.5 shrink-0 cursor-pointer text-stone-300 transition-colors hover:text-red-400 dark:text-stone-600"
                 >
                   <X size={14} />
                 </button>
