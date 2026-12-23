@@ -60,6 +60,7 @@ export function useRealtimeCalculation({
 
     const controller = new AbortController();
     let active = true;
+    setCalculation(null);
     setIsCalculating(true);
     setCalculationError(null);
     calcTimer.current = setTimeout(async () => {
