@@ -371,9 +371,11 @@ Per-code, domain-aware billing rules. See `docs/procedure-domain-modifiers.md` (
 
 - **Universal** (both domains) — urgency/emergency (+30%), pediatric (+100/50/30%), auxiliaries
   (60/40/30/30%), anesthesiologist. Never hide these for spine; never move them to "spine".
-- **Neurosurgery (SBN)** — default `PER_PROCEDURE`, via CBHPM 4.1/4.2. 16 codes are billed per unit
-  (vessel, target, muscle, hour, day…), seeded by migration 031. Rules that conflict between manuals
-  or depend on the procedure sheet are NOT implemented: see `docs/audits/sbn-modifiers-matrix.md`.
+- **Neurosurgery (SBN)** — default `PER_PROCEDURE`, via CBHPM 4.1/4.2. 20 codes are billed per unit
+  (vessel, target, muscle, hour, day…; migrations 031 and 033). Rules stated by one procedure sheet live in
+  `procedure_code_modifiers` (migrations 032/033, source `procedure_code_modifiers.json`), override the
+  code-level rule and may prefill `default_quantity`. Decompressive craniotomy uses CBHPM 4.3 for the second
+  side. Decisions and pending clinical review: `docs/audits/sbn-modifiers-matrix.md`.
 - **Spine** — per-code variants: segment/vertebra/structure count (×N), costectomy
   (100% + 30%/additional), endoscopic/complementary (once per surgery), bilateral no-duplicate (R3),
   spine via 50% incl. 360° (R12).
@@ -399,7 +401,7 @@ affect neuro procedures, nor the reverse.
   provenance (`source_document/page/excerpt`, `confidence`); only `CONFIRMED` rules are seeded.
 - Single source of truth: `backend/internal/repository/code_modifiers.json` feeds **both** the
   Postgres seed (via `data/generate_code_modifiers_seed.py`) and `FileRepository` — keep them in
-  parity; regenerate the seed, never hand-edit migrations 028 or 031.
+  parity; regenerate the seed, never hand-edit migrations 028, 031 or 033.
 - Resolved: R14 — the principal is the **highest porte** (CBHPM 4.1), via `service.porteRank`, not the
   highest adjusted value (stable tie-break: first code in payload order). R21 — anesthesia is
   porte-derived (AN0–AN8 → equivalent porte → value; `service/anesthesia.go`, migration 029).

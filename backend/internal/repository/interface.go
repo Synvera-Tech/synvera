@@ -31,10 +31,12 @@ type Repository interface {
 	GetProcedureDefinitions(procedureIDs, codes []string) (map[string]models.CBHPMCode, error)
 
 	// GetCodeModifiers returns the normative per-code billing modifiers (ADR-005),
-	// keyed by CBHPM code. Codes without a modifier row are absent from the map and
-	// default to PER_PROCEDURE. As of roadmap stage N3 this is a read path only;
-	// the valuation engine does not consume the result yet (no calculation change).
+	// indexed by code and specialty. Codes without a rule default to PER_PROCEDURE.
 	GetCodeModifiers() (models.CodeModifiers, error)
+
+	// GetProcedureModifiers returns the rules stated by the sheets of the given procedures
+	// (ADR-005 addendum 2). They override the code-level rules for those procedures.
+	GetProcedureModifiers(procedureIDs []string) (models.CodeModifiers, error)
 
 	// GetAnestheticPortes returns the per-code anesthetic porte (AN0–AN8, CBHPM 2022
 	// p.139), keyed by CBHPM code. Codes with no anesthetic porte ("–" in the CBHPM

@@ -23,6 +23,9 @@ var catalogFS embed.FS
 //go:embed code_modifiers.json
 var codeModifiersFS embed.FS
 
+//go:embed procedure_code_modifiers.json
+var procedureModifiersFS embed.FS
+
 //go:embed anesthetic_portes.json
 var anestheticPortesFS embed.FS
 
@@ -74,6 +77,9 @@ type FileRepository struct {
 	// same normative data. Read-only; not consumed by the engine yet (stage N3).
 	codeModifiers models.CodeModifiers
 
+	// procedureModifiers holds the sheet-scoped rules, keyed by procedure name.
+	procedureModifiers map[string]models.CodeModifiers
+
 	// anestheticPortes holds the per-code anesthetic porte (AN0–AN8), keyed by CBHPM
 	// code, loaded from the embedded anesthetic_portes.json (parity with Postgres).
 	anestheticPortes map[string]int
@@ -107,6 +113,7 @@ func NewFileRepository() *FileRepository {
 
 	repo := buildIndex(flat)
 	repo.codeModifiers = loadCodeModifiers()
+	repo.procedureModifiers = loadProcedureModifiers()
 	repo.anestheticPortes = loadAnestheticPortes()
 	return repo
 }
@@ -180,6 +187,67 @@ func loadCodeModifiers() models.CodeModifiers {
 // GetCodeModifiers returns a copy of the normative per-code modifier map.
 func (r *FileRepository) GetCodeModifiers() (models.CodeModifiers, error) {
 	return maps.Clone(r.codeModifiers), nil
+}
+
+// loadProcedureModifiers parses the embedded sheet-scoped rules, keyed by procedure name.
+func loadProcedureModifiers() map[string]models.CodeModifiers {
+	raw, err := procedureModifiersFS.ReadFile("procedure_code_modifiers.json")
+	if err != nil {
+		log.Fatalf("repository: read embedded procedure modifiers: %v", err)
+	}
+	var file struct {
+		SourceDocument string `json:"source_document"`
+		SourceVersion  string `json:"source_version"`
+		Modifiers      []struct {
+			ProcedureName   string `json:"procedure_name"`
+			CBHPMCode       string `json:"cbhpm_code"`
+			QuantityUnit    string `json:"quantity_unit"`
+			DefaultQuantity *int   `json:"default_quantity"`
+			SourcePage      int    `json:"source_page"`
+			SourceExcerpt   string `json:"source_excerpt"`
+		} `json:"modifiers"`
+	}
+	if err := json.Unmarshal(raw, &file); err != nil {
+		log.Fatalf("repository: decode procedure modifiers: %v", err)
+	}
+	out := make(map[string]models.CodeModifiers)
+	for _, m := range file.Modifiers {
+		out[m.ProcedureName] = out[m.ProcedureName].Override(models.NewCodeModifiers(sheetModifier(
+			m.CBHPMCode, m.QuantityUnit, m.DefaultQuantity,
+			file.SourceDocument, file.SourceVersion, m.SourcePage, m.SourceExcerpt,
+		)))
+	}
+	return out
+}
+
+// sheetModifier builds the rule stated by one SBN procedure sheet. Sheet rules are always linear
+// and keep the CBHPM access-route and laterality behaviour.
+func sheetModifier(code, unit string, defaultQuantity *int, doc, version string, page int, excerpt string) models.CodeModifier {
+	return models.CodeModifier{
+		CBHPMCode:          code,
+		Specialty:          models.SpecialtyNeurosurgery,
+		BillingMode:        models.BillingModeStructure,
+		LateralityRule:     "NONE",
+		ViaRule:            "CBHPM_DEFAULT",
+		DefaultQuantity:    defaultQuantity,
+		SupportedModifiers: []string{unit},
+		SourceDocument:     doc,
+		SourceVersion:      version,
+		SourcePage:         &page,
+		SourceExcerpt:      excerpt,
+		Confidence:         "CONFIRMED",
+	}
+}
+
+// GetProcedureModifiers returns the sheet-scoped rules of the given procedures.
+func (r *FileRepository) GetProcedureModifiers(procedureIDs []string) (models.CodeModifiers, error) {
+	var out models.CodeModifiers
+	for _, id := range procedureIDs {
+		if i, ok := r.byID[id]; ok {
+			out = out.Override(r.procedureModifiers[r.procedures[i].Name])
+		}
+	}
+	return out, nil
 }
 
 // buildIndex groups the flat entries by procedure_name, deduplicates CBHPM codes

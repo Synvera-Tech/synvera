@@ -147,3 +147,39 @@ func TestCalculateEndpoint_AppliesSBNPerVesselRule(t *testing.T) {
 		t.Errorf("multiplier = %v, adjusted = %v (base %v), want ×4", got.QuantityMultiplier, got.AdjustedValue, got.BaseValue)
 	}
 }
+
+// The electrode code is billed per target only in the sheets that say so (Manual SBN p.119-120).
+func TestCalculateEndpoint_SheetRuleOnlyInItsProcedure(t *testing.T) {
+	repo := repository.NewFileRepository()
+	mux := testMux(repo, "user-calc-sheet")
+	qty := 2
+	for query, want := range map[string]float32{
+		"TRANSTORNOS DE MOVIMENTO (Estimulação": 2,
+		"CATETER DE PIC": 1,
+	} {
+		found, err := repo.Search(query)
+		if err != nil || len(found) == 0 {
+			t.Fatalf("search %q: %v (%d results)", query, err, len(found))
+		}
+		ids := []string{found[0].ID}
+		w := postCalculateRequest(t, mux, generated.CalculateRequest{
+			SelectedProcedureIds: &ids,
+			SelectedCodes: []generated.SelectedCode{{
+				CbhpmCode: "3.14.01.10-4", Description: "Eletrodos", Porte: "10A",
+				BillingMode: generated.BillingModePERPROCEDURE, Specialty: generated.NEUROSURGERY,
+				QuantitySelected: &qty,
+			}},
+			AccessRouteType: generated.Same,
+		})
+		if w.Code != http.StatusOK {
+			t.Fatalf("%s: status %d: %s", query, w.Code, w.Body.String())
+		}
+		var resp generated.CalculateResponse
+		if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
+			t.Fatal(err)
+		}
+		if got := resp.CodeBreakdown[0].QuantityMultiplier; got != want {
+			t.Errorf("%s: multiplier = %v, want %v", query, got, want)
+		}
+	}
+}

@@ -410,6 +410,10 @@ components:
         max_quantity:
           type: integer
           description: UI cap for the quantity selector; omitted when unbounded.
+        default_quantity:
+          type: integer
+          minimum: 1
+          description: Quantity printed in the procedure sheet (e.g. 4 for "valor x4"). The user may change it.
         supported_modifiers:
           type: array
           items:

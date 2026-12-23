@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"log"
 	"net/http"
 	"strings"
 
@@ -8,6 +9,22 @@ import (
 	"synvera/backend/internal/models"
 	"synvera/backend/internal/repository"
 )
+
+// loadModifiers returns the billing rules that apply to the given procedures: code-level rules
+// overridden by those of the procedure sheets. A failure loading sheet rules keeps the code-level
+// ones, so an unapplied migration never disables the existing rules.
+func loadModifiers(repo repository.Repository, procedureIDs []string) (models.CodeModifiers, error) {
+	base, err := repo.GetCodeModifiers()
+	if err != nil {
+		return nil, err
+	}
+	sheet, err := repo.GetProcedureModifiers(procedureIDs)
+	if err != nil {
+		log.Printf("modifiers: get procedure modifiers: %v", err)
+		return base, nil
+	}
+	return base.Override(sheet), nil
+}
 
 // toModifierInfo maps a normative CodeModifier (ADR-005) to its API representation.
 // Read-only metadata: this never influences fee calculations.
@@ -23,6 +40,7 @@ func toModifierInfo(m models.CodeModifier) *generated.CodeModifierInfo {
 		Confidence:         generated.CodeModifierInfoConfidence(m.Confidence),
 		SupportedModifiers: supported,
 		MaxQuantity:        m.MaxQuantity,
+		DefaultQuantity:    m.DefaultQuantity,
 		SourcePage:         m.SourcePage,
 	}
 	if m.DecrementPct != nil {
@@ -69,7 +87,7 @@ func makeGetProcedureHandler(repo repository.Repository) http.HandlerFunc {
 		// Normative modifiers (ADR-005) are read-only metadata attached per code.
 		// They are informational here and do NOT affect fee calculations. A failure to
 		// load them must not break the procedure response, so degrade gracefully.
-		modifiers, err := repo.GetCodeModifiers()
+		modifiers, err := loadModifiers(repo, []string{p.ID})
 		if err != nil {
 			modifiers = nil
 		}

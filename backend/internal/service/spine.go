@@ -4,8 +4,9 @@ import "synvera/backend/internal/models"
 
 // Normative rule identifiers (ADR-005) resolved per code by the valuation engine.
 const (
-	viaRuleSpine50          = "SPINE_50"      // spine additional codes at 50% incl. 360° (R12)
+	viaRuleSpine50            = "SPINE_50"     // spine additional codes at 50% incl. 360° (R12)
 	lateralityRuleNoDuplicate = "NO_DUPLICATE" // spine bilateral same segment not duplicated (R3)
+	lateralityRuleCBHPM43     = "CBHPM_4_3"    // second side at the access-route rate (CBHPM 4.3)
 )
 
 // calculateQuantityMultiplier returns the billing multiplier for a code based on its billing mode.
@@ -45,7 +46,16 @@ func calculateQuantityMultiplier(billingMode models.BillingMode, quantity int, d
 //   - BILATERAL  → ×2.0
 //
 // When laterality_support is false the multiplier is always 1.0.
-func calculateLateralityMultiplier(lateral models.Laterality, supported bool, lateralityRule string) float64 {
+//
+// When lateralityRule is CBHPM_4_3 the second side is billed at the access-route rate: 50% through
+// the same incision, 70% through different ones (CBHPM 2022 p.23).
+func calculateLateralityMultiplier(lateral models.Laterality, supported bool, lateralityRule string, route models.AccessRouteType) float64 {
+	if lateralityRule == lateralityRuleCBHPM43 {
+		if lateral == models.LateralityBilateral {
+			return 1.0 + discountRateFor(route, 2)
+		}
+		return 1.0
+	}
 	if lateralityRule == lateralityRuleNoDuplicate {
 		return 1.0
 	}

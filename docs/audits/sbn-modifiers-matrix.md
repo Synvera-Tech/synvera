@@ -1,7 +1,7 @@
 # Matriz de Multiplicadores — Manual SBN de Neurocirurgia 2018
 
 **Data:** 2026-12-23
-**Status:** 16 códigos do grupo A implementados (migração 031). Grupos B e C pendentes.
+**Status:** grupos A e B implementados (migrações 031–033). Os conflitos do grupo C foram resolvidos por recomendação técnica, delegada pelo responsável do produto em 2026-12-23. **Falta a revisão clínica.**
 **Fontes:** `data/raw_pdfs/` — Manual SBN 2018 (páginas "SBN"), CBHPM 2022 ("CBHPM") e Manual de Coluna 2025 ("Coluna").
 **Corrige:** a afirmação de que o Manual SBN não tem modificadores por código (`cbhpm-code-modifiers-matrix.md` §7, `procedure-domain-modifiers.md` e `CLAUDE.md`).
 
@@ -13,7 +13,7 @@ Em procedimentos SBN, só `3.14.03.33-6` e `4.08.13.36-3` multiplicam por quanti
 
 O texto do próprio código define a unidade, em qualquer ficha.
 
-**Implementados:** todos, exceto quatro que têm conflito: `4.08.13.54-1` (C2), `4.08.11.02-6` (C4), `3.14.01.14-7` (C5) e `1.01.04.01-1` (C8).
+**Implementados:** 16 na migração 031; `4.08.13.54-1` (C2), `4.08.11.02-6` (C4), `3.14.01.14-7` (C5) e `1.01.04.01-1` (C8) na 033, conforme as decisões da seção C.
 
 | Código | Procedimento | Unidade | SBN | Observação |
 |---|---|---|---|---|
@@ -57,25 +57,27 @@ O asterisco aparece em algumas fichas e não em outras. Aplicar por código cobr
 
 `3.14.03.33-6` já multiplica por segmento, mas a p. 135 manda multiplicar por **nervo** na rizotomia para espasticidade. A conta é a mesma; o rótulo muda.
 
-## C. Conflitos que exigem decisão clínica
+## C. Conflitos e decisões
 
-| # | Tema | O que os documentos dizem | Recomendação |
+Critério: CBHPM como base quando os manuais se contradizem e, na dúvida, não cobrar em dobro.
+
+| # | Tema | O que os documentos dizem | Decisão implementada |
 |---|---|---|---|
-| C1 | Craniotomia descompressiva bilateral | SBN p. 58: valor final ×2. CBHPM 4.3 (p. 23): 70% ou 50% para o segundo lado. Coluna p. 9: uma vez por cirurgia | Não implementar sem decisão |
-| C2 | Aneurismas | SBN p. 16: por vaso. SBN pp. 102–103: "valor deste procedimento" × nº de aneurismas | Definir a unidade e se vale para a ficha inteira |
-| C3 | MAV, FAV, estenose e vasoespasmo | SBN pp. 104–107: "valor final" × vasos. A leitura literal multiplicaria também a angiografia, que já é ×4 | Multiplicar só o código terapêutico |
+| C1 | Craniotomia descompressiva bilateral | SBN p. 58: valor final ×2. CBHPM 4.3 (p. 23): 70% ou 50% para o segundo lado. Coluna p. 9: uma vez por cirurgia | CBHPM 4.3: segundo lado a 50% (mesma via) ou 70% (vias diferentes), só no código `3.02.15.02-1` |
+| C2 | Aneurismas | SBN p. 16: por vaso. SBN pp. 102–103: "valor deste procedimento" × nº de aneurismas | Por vaso, só no código da embolização |
+| C3 | MAV, FAV, estenose e vasoespasmo | SBN pp. 104–107: "valor final" × vasos. A leitura literal multiplicaria também a angiografia, que já é ×4 | Multiplica só o código terapêutico |
 | C4 | Radioscopia | CBHPM: "por hora ou fração". SBN p. 20: tempo total do procedimento. SBN pp. 9–10: horas estimadas já somadas na tabela do manual | Quantidade em horas inteiras, fração conta como 1 |
 | C5 | 3.14.01.13-9 e 3.14.01.14-7 | Na CBHPM 2022, 13-9 é "corpo estranho" e 14-7 é "lesões". O SBN inverte o sentido | Não unificar; manter os códigos de cada ficha |
-| C6 | Gerador de neuroestimulação (3.14.03.14-0) | SBN p. 19: "pode ser multiplicado". Coluna p. 9: uma vez por cirurgia | Manter ×1 até decisão |
-| C7 | Eletrodo profundo bilateral | SBN p. 119: alvos e ainda ×2. Contar cada lado como alvo dobraria a cobrança | Definir se "alvo" já inclui os lados |
-| C8 | Intensivista diarista (1.01.04.01-1) | SBN pp. 7 e 66: por dia. CBHPM 2022: "por turno e por paciente" | Definir a unidade |
+| C6 | Gerador de neuroestimulação (3.14.03.14-0) | SBN p. 19: "pode ser multiplicado". Coluna p. 9: uma vez por cirurgia | Mantido ×1 |
+| C7 | Eletrodo profundo bilateral | SBN p. 119: alvos e ainda ×2. Contar cada lado como alvo dobraria a cobrança | Cada lado conta como um alvo; sem ×2 adicional |
+| C8 | Intensivista diarista (1.01.04.01-1) | SBN pp. 7 e 66: por dia. CBHPM 2022: "por turno e por paciente" | Por dia, como no SBN |
 
 ## D. Proposta para o backend
 
 1. **Reusar a conta existente.** Todas as regras A e B são lineares (×N), como `PER_STRUCTURE`. Não é preciso um cálculo novo.
 2. **Guardar a unidade.** Feito com o campo existente `supported_modifiers` (`vessel_count`, `day_count`...), sem coluna nova.
-3. **Permitir regra por ficha.** Hoje a chave é `(cbhpm_code, specialty)`. O grupo B exige um procedimento SBN opcional na chave, com a regra da ficha prevalecendo sobre a do código.
-4. **Sugerir a quantidade do manual.** Um `default_quantity` por ficha cobre ×4, ×6 e o ×2 da microneurorrafia. O cirurgião pode ajustar quando o manual permitir.
+3. **Permitir regra por ficha.** Feito na tabela `procedure_code_modifiers` (migração 032). A regra da ficha prevalece sobre a do código.
+4. **Sugerir a quantidade do manual.** Feito. Um `default_quantity` por ficha cobre ×4, ×6 e o ×2 da microneurorrafia. O cirurgião pode ajustar quando o manual permitir.
 5. **Resolver o domínio no servidor.** Pendente. O motor compara a especialidade enviada em cada código com a da regra. Hoje a tela principal e o link compartilhado enviam o domínio do procedimento.
 
 ### Relação com os ADRs
@@ -89,15 +91,15 @@ O asterisco aparece em algumas fichas e não em outras. Aplicar por código cobr
 
 - Muda valores de cálculos novos em neurocirurgia. Os já salvos ficam preservados no `calculation_breakdown`.
 - Composições antigas, ao serem reabertas, podem resultar em outro valor.
-- O grupo B exige mudança de esquema, `sqlc generate` e `openapi.yaml`.
+- Em composições salvas com vários procedimentos, só o primeiro é gravado. Ao reabrir, as regras por ficha dos demais não se aplicam.
 - A anestesia não acompanha a quantidade. A CBHPM (p. 211) prevê, em angiografia, 100% do porte anestésico no primeiro vaso e 50% em cada um dos demais. Não implementado.
-- O sistema não preenche o ×4 ou ×6 do manual: a quantidade começa em 1 e o cirurgião informa.
+- O ×4 e o ×6 vêm preenchidos: sem ajuste, o total desses procedimentos sobe assim que as migrações 032 e 033 forem aplicadas.
 
 ### Ordem sugerida
 
 1. Grupo A sem conflitos (feito).
-2. Grupo B, com a regra por ficha.
-3. Grupo C, após decisão clínica.
+2. Grupo B, com a regra por ficha (feito).
+3. Grupo C (feito; aguarda revisão clínica).
 
 ## E. Achado paralelo
 

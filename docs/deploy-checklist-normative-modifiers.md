@@ -12,6 +12,8 @@ do nothing** (table empty ⇒ no modifiers). All are additive and idempotent.
 - [ ] `027_cbhpm_code_modifiers.sql` — `CREATE TABLE cbhpm_code_modifiers`.
 - [ ] `028_seed_cbhpm_code_modifiers.sql` — seed (24 CONFIRMED rows).
 - [ ] `031_seed_sbn_code_modifiers.sql` — seed (16 SBN per-unit rows). **Changes SBN totals** when quantity > 1. Deploy the backend first: older builds key rules by code only and would drop the spine rule for `2.01.03.30-1`.
+- [ ] `032_procedure_code_modifiers.sql` — table for procedure-scoped rules. No effect on its own.
+- [ ] `033_seed_sbn_procedure_modifiers.sql` — seed (5 code rows, 37 procedure rows). **Changes SBN totals**, including the prefilled ×4/×6. Deploy the backend and frontend first; requires clinical review.
 - [ ] `029_cbhpm_anesthetic_portes.sql` — `cbhpm_codes.anesthetic_porte` column + seed (190 codes). Required for the porte-derived anesthesiologist fee.
 
 Apply: `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f backend/db/migrations/02X_*.sql`
@@ -21,7 +23,7 @@ Apply: `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f backend/db/migrations/02X_*.s
 
 ## 2. Post-migration verification (production DB)
 
-- [ ] `SELECT count(*) FROM cbhpm_code_modifiers;` → **40** (24 SPINE, 16 NEUROSURGERY).
+- [ ] `SELECT count(*) FROM cbhpm_code_modifiers;` → **45** (24 SPINE, 21 NEUROSURGERY); `procedure_code_modifiers` → **37**.
 - [ ] SPINE distribution: 11 PER_SEGMENT · 7 PER_VERTEBRA · 2 PER_STRUCTURE · 1 PER_STRUCTURE_DECREMENT · 3 PER_PROCEDURE.
 - [ ] `SELECT count(*) FROM sbn_procedures WHERE source_document IS NOT NULL;` > 0 (026 applied).
 

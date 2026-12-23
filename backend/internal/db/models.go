@@ -129,6 +129,17 @@ type PorteValue struct {
 	CreatedAt      pgtype.Timestamptz
 }
 
+type ProcedureCodeModifier struct {
+	SbnProcedureID  pgtype.UUID
+	CbhpmCode       string
+	QuantityUnit    string
+	DefaultQuantity pgtype.Int4
+	SourceDocument  string
+	SourceVersion   string
+	SourcePage      int32
+	SourceExcerpt   string
+}
+
 type SbnCbhpmMapping struct {
 	ID             pgtype.UUID
 	SbnProcedureID pgtype.UUID

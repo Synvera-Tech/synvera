@@ -892,6 +892,39 @@ func (r *PostgresRepository) GetCodeModifiers() (models.CodeModifiers, error) {
 	return models.NewCodeModifiers(mods...), nil
 }
 
+// GetProcedureModifiers returns the sheet-scoped rules of the given procedures.
+func (r *PostgresRepository) GetProcedureModifiers(procedureIDs []string) (models.CodeModifiers, error) {
+	if len(procedureIDs) == 0 {
+		return nil, nil
+	}
+	rows, err := r.pool.Query(context.Background(), `
+		SELECT cbhpm_code, quantity_unit, default_quantity,
+		       source_document, source_version, source_page, source_excerpt
+		FROM procedure_code_modifiers
+		WHERE sbn_procedure_id::text = ANY($1)
+		ORDER BY array_position($1, sbn_procedure_id::text)
+	`, procedureIDs)
+	if err != nil {
+		return nil, fmt.Errorf("postgres: get procedure modifiers: %w", err)
+	}
+	defer rows.Close()
+
+	var mods []models.CodeModifier
+	for rows.Next() {
+		var code, unit, doc, version, excerpt string
+		var defaultQuantity *int
+		var page int
+		if err := rows.Scan(&code, &unit, &defaultQuantity, &doc, &version, &page, &excerpt); err != nil {
+			return nil, fmt.Errorf("postgres: scan procedure modifier: %w", err)
+		}
+		mods = append(mods, sheetModifier(code, unit, defaultQuantity, doc, version, page, excerpt))
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("postgres: procedure modifier rows: %w", err)
+	}
+	return models.NewCodeModifiers(mods...), nil
+}
+
 // GetAnestheticPortes returns the per-code anesthetic porte (AN0–AN8), keyed by CBHPM code.
 // Codes with a NULL anesthetic_porte are omitted.
 func (r *PostgresRepository) GetAnestheticPortes() (map[string]int, error) {

@@ -111,10 +111,11 @@ function ProcedureContent({
       setLoadedCompositionId(comp.public_id);
       setLoadedCompositionName(comp.name);
       setCompositionName(comp.name);
-      // Restore per-code quantities saved with the composition.
+      if (comp.modifiers) spineState.setSpineModifiers({ ...spineState.spineModifiers, laterality: comp.modifiers.laterality ?? "UNILATERAL" });
+      // Restore per-code quantities, including 1, which may differ from the sheet default.
       const restored: Record<string, number> = {};
       for (const c of comp.selected_codes ?? []) {
-        if (c.quantity_selected && c.quantity_selected > 1) restored[c.cbhpm_code] = c.quantity_selected;
+        if (c.quantity_selected && c.quantity_selected > 0) restored[c.cbhpm_code] = c.quantity_selected;
       }
       setCodeQuantities(restored);
       setAnesthesiaAssistant(comp.modifiers?.anesthesia_assistant ?? false);

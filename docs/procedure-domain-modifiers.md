@@ -31,8 +31,9 @@ Esses controles **não** desaparecem em procedimentos de coluna nem são exclusi
 
 ### B. Específicos da Neurocirurgia (SBN)
 Aparecem apenas para procedimentos `NEUROSURGERY`. O default é `PER_PROCEDURE` com via CBHPM 4.1/4.2.
-O Manual SBN cobra 16 códigos por unidade (vaso, alvo, músculo, hora, dia…): a quantidade é editável
-na lista "Composição CBHPM", com o rótulo da unidade. Regras pendentes e conflitos em
+O Manual SBN cobra 20 códigos por unidade (vaso, alvo, músculo, hora, dia…): a quantidade é editável
+na lista "Composição CBHPM", com o rótulo da unidade. Outras regras valem só em algumas fichas (`procedure_code_modifiers`), e o ×4/×6
+do manual vem preenchido. Na craniotomia descompressiva, o segundo lado segue a CBHPM 4.3. Decisões em
 [audits/sbn-modifiers-matrix.md](audits/sbn-modifiers-matrix.md).
 
 ### C. Específicos da Cirurgia de Coluna (SPINE)

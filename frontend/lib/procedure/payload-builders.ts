@@ -28,6 +28,17 @@ export function quantityFor(quantities: CodeQuantities, code: string): number {
   return q && q > 0 ? q : 1;
 }
 
+// The quantity in effect while composing: the user's choice, else the one printed in the
+// procedure sheet (SBN "valor x4"), else 1. Saved and shared data always carry this resolved value.
+export function selectedQuantity(quantities: CodeQuantities, c: Pick<CBHPMCode, "code" | "modifier">): number {
+  return quantities[c.code] ? quantityFor(quantities, c.code) : (c.modifier?.default_quantity ?? 1);
+}
+
+// CBHPM 4.3: the second side is billed at the access-route rate instead of doubling.
+export function hasBilateralRule(c: Pick<CBHPMCode, "modifier">): boolean {
+  return c.modifier?.supported_modifiers.includes("bilateral") ?? false;
+}
+
 // Billing modes the engine scales by quantity (per segment, vertebra or structure in the
 // spine manual; per vessel, day, target, etc. in the SBN manual). Every other code is billed ×1 regardless of quantity.
 const QUANTITY_BILLING_MODES = new Set([
@@ -43,6 +54,7 @@ const QUANTITY_UNIT_LABELS: Record<string, string> = {
   vessel_count: "Vasos",
   arterial_segment_count: "Segmentos arteriais",
   target_count: "Alvos",
+  nerve_count: "Nervos",
   medullary_level_count: "Níveis medulares",
   muscle_count: "Músculos",
   topographic_unit_count: "Unid. topográficas",
@@ -135,7 +147,7 @@ export function buildCalculatePayload(
   if (checked.length === 0) return null;
   return {
     selected_codes: checked.map((c) =>
-      buildCodeEntry(c, { quantity_selected: quantityFor(codeQuantities, c.code), laterality: spineModifiers.laterality }),
+      buildCodeEntry(c, { quantity_selected: selectedQuantity(codeQuantities, c), laterality: spineModifiers.laterality }),
     ),
     selected_procedure_ids: selectedProcedureIds,
     requires_anesthesia: requiresAnesthesia,
@@ -187,7 +199,7 @@ export function buildCompositionPayload(
     sbn_procedure_id: selectedProcedures[0].id,
     sbn_procedure_name: selectedProcedures.map((p) => p.name).join(" + "),
     selected_codes: checkedCodes.map((c) =>
-      buildCodeEntry(c, { quantity_selected: quantityFor(codeQuantities, c.code), laterality: spineModifiers.laterality }),
+      buildCodeEntry(c, { quantity_selected: selectedQuantity(codeQuantities, c), laterality: spineModifiers.laterality }),
     ),
     access_route_type: accessRoute,
     auxiliaries_count: auxiliariesCount,
@@ -207,11 +219,11 @@ export function buildCompositionPayload(
 // Per-code quantities are encoded in the share URL as "code:qty;code:qty", listing only
 // codes whose quantity differs from 1. parseShareQuantities reverses it on the share page.
 export function encodeShareQuantities(
-  checkedCodes: string[],
+  checkedCodes: CBHPMCode[],
   codeQuantities: CodeQuantities,
 ): string {
   return checkedCodes
-    .map((code) => [code, quantityFor(codeQuantities, code)] as const)
+    .map((c) => [c.code, selectedQuantity(codeQuantities, c)] as const)
     .filter(([, qty]) => qty !== 1)
     .map(([code, qty]) => `${code}:${qty}`)
     .join(";");
@@ -245,8 +257,8 @@ export function buildShareUrl(
 ): string {
   const url = new URL("/share", window.location.origin);
   url.searchParams.set("sbn", selectedProcedures.map((p) => p.id).join(","));
-  const checked = allCbhpmCodes.filter((c) => selectedCodes.has(c.code)).map((c) => c.code);
-  url.searchParams.set("codes", checked.join(","));
+  const checked = allCbhpmCodes.filter((c) => selectedCodes.has(c.code));
+  url.searchParams.set("codes", checked.map((c) => c.code).join(","));
   url.searchParams.set("an", requiresAnesthesia ? "1" : "0");
   url.searchParams.set("route", accessRoute);
   if (adjustments.length > 0) url.searchParams.set("adj", adjustments.join(","));

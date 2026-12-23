@@ -34,22 +34,22 @@ test("SBN per-vessel code is multiplied and the shared link reproduces the total
   await page.getByText("ANGIOGRAFIA CEREBRAL DE 4 VASOS", { exact: false }).first().click();
 
   const quantity = page.getByLabel(`Quantidade de ${VESSEL}`);
-  await expect(quantity).toHaveValue("1");
+  await expect(quantity).toHaveValue("4");
   await expect(page.locator(`label[for="code-qty-${VESSEL}"]`)).toHaveText("Vasos");
   await expect(page.getByText("Multiplicadores e Regras de Cobrança (Coluna)")).toHaveCount(0);
 
-  const isTimesFour = (r: import("@playwright/test").Response) =>
+  const isTimesThree = (r: import("@playwright/test").Response) =>
     r.url().includes("/api/calculate") &&
     (r.request().postDataJSON().selected_codes as { cbhpm_code: string; quantity_selected: number }[]).some(
-      (c) => c.cbhpm_code === VESSEL && c.quantity_selected === 4,
+      (c) => c.cbhpm_code === VESSEL && c.quantity_selected === 3,
     );
-  const recalculated = page.waitForResponse(isTimesFour);
-  await quantity.fill("4");
+  const recalculated = page.waitForResponse(isTimesThree);
+  await quantity.fill("3");
   const response = await recalculated;
   const result = await response.json();
   const line = (b: typeof result) =>
     b.code_breakdown.find((c: { cbhpm_code: string }) => c.cbhpm_code === VESSEL);
-  expect(line(result).quantity_multiplier).toBe(4);
+  expect(line(result).quantity_multiplier).toBe(3);
 
   const payload = response.request().postDataJSON();
   const params = new URLSearchParams({
@@ -57,12 +57,32 @@ test("SBN per-vessel code is multiplied and the shared link reproduces the total
     codes: payload.selected_codes.map((c: { cbhpm_code: string }) => c.cbhpm_code).join(","),
     an: payload.requires_anesthesia ? "1" : "0",
     route: payload.access_route_type,
-    qty: `${VESSEL}:4`,
+    qty: payload.selected_codes
+      .map((c: { cbhpm_code: string; quantity_selected: number }) => `${c.cbhpm_code}:${c.quantity_selected}`)
+      .join(";"),
   });
   const shared = await context.newPage();
-  const sharedCalculation = shared.waitForResponse(isTimesFour);
+  const sharedCalculation = shared.waitForResponse(isTimesThree);
   await shared.goto(`/share?${params}`);
   const sharedResult = await (await sharedCalculation).json();
-  expect(line(sharedResult).quantity_multiplier).toBe(4);
+  expect(line(sharedResult).quantity_multiplier).toBe(3);
   expect(sharedResult.final_total).toBe(result.final_total);
+});
+
+// CBHPM 2022 p.23 (4.3): the second side is billed at 50% through the same route.
+test("bilateral craniotomy bills the second side at the access-route rate", async ({ page }) => {
+  await page.goto("/procedure?q=Craniotomia%20descompressiva");
+  await page.getByText("CRANIOTOMIA DESCOMPRESSIVA", { exact: false }).first().click();
+  const recalculated = page.waitForResponse(
+    (r) =>
+      r.url().includes("/api/calculate") &&
+      r.request().postDataJSON().selected_codes.some((c: { laterality: string }) => c.laterality === "BILATERAL"),
+  );
+  await page.getByRole("button", { name: /^Bilateral/ }).click();
+  const response = await recalculated;
+  const second = response.request().postDataJSON().access_route_type === "different" ? 1.7 : 1.5;
+  const line = (await response.json()).code_breakdown.find(
+    (c: { cbhpm_code: string }) => c.cbhpm_code === "3.02.15.02-1",
+  );
+  expect(line.laterality_multiplier).toBeCloseTo(second, 5);
 });

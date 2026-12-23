@@ -24,8 +24,8 @@ func TestFileRepository_GetCodeModifiers_Count(t *testing.T) {
 	for key := range mods {
 		count[key.Specialty]++
 	}
-	if count[models.SpecialtySpine] != 24 || count[models.SpecialtyNeurosurgery] != 16 {
-		t.Fatalf("seeded modifiers = %v, want 24 SPINE and 16 NEUROSURGERY", count)
+	if count[models.SpecialtySpine] != 24 || count[models.SpecialtyNeurosurgery] != 21 {
+		t.Fatalf("seeded modifiers = %v, want 24 SPINE and 21 NEUROSURGERY", count)
 	}
 }
 
@@ -87,6 +87,9 @@ func TestFileRepository_GetCodeModifiers_Provenance(t *testing.T) {
 		if m.Specialty == models.SpecialtyNeurosurgery {
 			wantVersion = "2018"
 		}
+		if m.LateralityRule == "CBHPM_4_3" {
+			wantVersion = "2022"
+		}
 		if m.SourceVersion != wantVersion {
 			t.Errorf("%s (%s): source_version = %q, want %q", code, m.Specialty, m.SourceVersion, wantVersion)
 		}
@@ -139,8 +142,8 @@ func TestEngineIgnoresModifierTable_N3(t *testing.T) {
 }
 
 // Every SBN rule is linear, keeps CBHPM access-route/laterality rules, names its unit, and
-// targets a code that exists in an SBN procedure. Codes whose rule conflicts between manuals or
-// depends on the procedure sheet must stay out until a clinical decision (sbn-modifiers-matrix.md).
+// targets a code that exists in an SBN procedure. Codes whose rule depends on the procedure sheet
+// must not have a code-level rule, or they would be multiplied in every procedure.
 func TestSBNModifiers_ShapeAndExclusions(t *testing.T) {
 	repo := NewFileRepository()
 	mods, _ := repo.GetCodeModifiers()
@@ -154,7 +157,7 @@ func TestSBNModifiers_ShapeAndExclusions(t *testing.T) {
 		}
 	}
 	for key, m := range mods {
-		if key.Specialty != models.SpecialtyNeurosurgery {
+		if key.Specialty != models.SpecialtyNeurosurgery || m.LateralityRule == "CBHPM_4_3" {
 			continue
 		}
 		if m.BillingMode != models.BillingModeStructure || m.ViaRule != "CBHPM_DEFAULT" || m.LateralityRule != "NONE" {
@@ -169,11 +172,40 @@ func TestSBNModifiers_ShapeAndExclusions(t *testing.T) {
 	}
 
 	for _, code := range []string{
-		"3.02.15.02-1", "4.08.13.54-1", "4.08.11.02-6", "3.14.01.13-9", "3.14.01.14-7",
-		"3.14.01.09-0", "3.14.01.10-4", "3.14.03.14-0", "1.01.04.01-1", "3.14.03.12-3",
+		"3.14.01.13-9", "3.14.01.09-0", "3.14.01.10-4", "3.14.03.14-0", "4.01.03.43-9",
+		"3.14.03.12-3", "3.14.03.20-4", "3.14.03.31-0", "3.14.03.07-7", "3.14.03.27-1",
+		"3.14.03.26-3", "4.08.13.06-1",
 	} {
 		if _, ok := mods.For(code, models.SpecialtyNeurosurgery); ok {
-			t.Errorf("%s: has an unresolved conflict and must not be seeded", code)
+			t.Errorf("%s: must not have a code-level rule", code)
 		}
+	}
+}
+
+// Sheet rules must point at a (procedure, code) pair that exists, and must not leak elsewhere.
+func TestProcedureModifiers_ScopedToTheirSheet(t *testing.T) {
+	repo := NewFileRepository()
+	total := 0
+	for _, p := range repo.procedures {
+		mods, err := repo.GetProcedureModifiers([]string{p.ID})
+		if err != nil {
+			t.Fatal(err)
+		}
+		inProcedure := map[string]bool{}
+		for _, c := range p.Codes {
+			inProcedure[c.Code] = true
+		}
+		for key, m := range mods {
+			total++
+			if !inProcedure[key.CBHPMCode] {
+				t.Errorf("%s: rule for %s, which is not in the procedure", p.Name, key.CBHPMCode)
+			}
+			if m.SourcePage == nil || m.SourceExcerpt == "" {
+				t.Errorf("%s/%s: missing provenance", p.Name, key.CBHPMCode)
+			}
+		}
+	}
+	if total != 37 {
+		t.Errorf("sheet rules resolved = %d, want 37", total)
 	}
 }
