@@ -578,6 +578,9 @@ type CodeModifierInfo struct {
 	// DecrementPct For PER_STRUCTURE_DECREMENT — percentage charged per additional structure.
 	DecrementPct *float32 `json:"decrement_pct,omitempty"`
 
+	// DefaultQuantity Quantity printed in the procedure sheet (e.g. 4 for "valor x4"). The user may change it.
+	DefaultQuantity *int `json:"default_quantity,omitempty"`
+
 	// LateralityRule How laterality affects billing for this code.
 	LateralityRule CodeModifierInfoLateralityRule `json:"laterality_rule"`
 

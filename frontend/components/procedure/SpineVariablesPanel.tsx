@@ -2,6 +2,7 @@
 
 import { Info, Layers, Stethoscope } from "lucide-react";
 import type { CBHPMCode, CodeModifierInfo, SpineBillingModifiers } from "@/lib/procedure/types";
+import { hasBilateralRule } from "@/lib/procedure/payload-builders";
 import { cn } from "@/components/ui/utils";
 
 interface SpineVariablesPanelProps {
@@ -72,7 +73,10 @@ export function SpineVariablesPanel({
   const codesWithRules = allCbhpmCodes.filter(
     (c) => selectedCodes.has(c.code) && c.specialty === "SPINE" && c.modifier,
   );
-  const hasLateralitySupport = allCbhpmCodes.some((c) => selectedCodes.has(c.code) && c.laterality_support);
+  const bilateralRule = allCbhpmCodes.some((c) => selectedCodes.has(c.code) && hasBilateralRule(c));
+  const hasLateralitySupport =
+    bilateralRule || allCbhpmCodes.some((c) => selectedCodes.has(c.code) && c.laterality_support);
+  const isSpine = allCbhpmCodes.some((c) => selectedCodes.has(c.code) && c.specialty === "SPINE");
 
   if (codesWithRules.length === 0 && !hasLateralitySupport) return null;
 
@@ -81,7 +85,7 @@ export function SpineVariablesPanel({
       <div className="flex items-center gap-2">
         <Stethoscope aria-hidden="true" className="text-primary" size={15} />
         <span className="text-[13px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-          Multiplicadores e Regras de Cobrança (Coluna)
+          {isSpine ? "Multiplicadores e Regras de Cobrança (Coluna)" : "Regras de Cobrança"}
         </span>
       </div>
 
@@ -206,7 +210,13 @@ export function SpineVariablesPanel({
                     {lateral === "UNILATERAL" ? "Unilateral" : "Bilateral"}
                   </div>
                   <div className="text-[11px] text-stone-400 dark:text-stone-500">
-                    {lateral === "UNILATERAL" ? "Um lado" : "Coluna: não duplica no mesmo segmento"}
+                    {lateral === "UNILATERAL"
+                      ? "Um lado"
+                      : bilateralRule
+                        ? "2º lado a 50% (mesma via) ou 70% (vias diferentes) — CBHPM 4.3"
+                        : isSpine
+                          ? "Coluna: não duplica no mesmo segmento"
+                          : "Dois lados"}
                   </div>
                 </div>
               </button>

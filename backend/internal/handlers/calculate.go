@@ -115,7 +115,7 @@ func makeCalculateHandler(repo repository.Repository) http.HandlerFunc {
 		// Resolve normative per-code billing rules (ADR-005, roadmap N5). The engine is the
 		// numerical authority: rules come from the database, not the client. A load failure
 		// degrades to legacy behaviour (nil map) rather than breaking the calculation.
-		modifiers, err := repo.GetCodeModifiers()
+		modifiers, err := loadModifiers(repo, procedureIDs)
 		if err != nil {
 			log.Printf("calculate: get code modifiers: %v", err)
 			modifiers = nil

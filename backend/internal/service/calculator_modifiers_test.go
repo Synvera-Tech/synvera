@@ -160,3 +160,27 @@ func TestModifiers_NeurosurgeryPerUnitKeepsCBHPMRoute(t *testing.T) {
 		t.Errorf("surgeon = %v, want %v", got.SurgeonBreakdown.SurgeonTotal, want)
 	}
 }
+
+// CBHPM 4.3: the second side of a bilateral surgery is billed at 50% (same incision) or 70%
+// (different incisions), not doubled.
+func TestModifiers_BilateralCBHPM43(t *testing.T) {
+	mods := models.NewCodeModifiers(models.CodeModifier{
+		CBHPMCode: "C", Specialty: models.SpecialtyNeurosurgery, BillingMode: models.BillingModeProcedure,
+		LateralityRule: "CBHPM_4_3", ViaRule: "CBHPM_DEFAULT",
+	})
+	for _, tc := range []struct {
+		lateral models.Laterality
+		route   models.AccessRouteType
+		want    float64
+	}{
+		{models.LateralityUnilateral, models.AccessRouteDifferent, 1000},
+		{models.LateralityBilateral, models.AccessRouteSame, 1500},
+		{models.LateralityBilateral, models.AccessRouteDifferent, 1700},
+	} {
+		codes := []models.SelectedCode{{CBHPMCode: "C", Porte: "X", Specialty: models.SpecialtyNeurosurgery, Laterality: tc.lateral, QuantitySelected: 1}}
+		got := CalculateWithPortesAndModifiers(codes, 0, false, tc.route, nil, modTestPortes, mods, nil, false)
+		if got.SurgeonBreakdown.SurgeonTotal != tc.want {
+			t.Errorf("%s/%s: %v, want %v", tc.lateral, tc.route, got.SurgeonBreakdown.SurgeonTotal, tc.want)
+		}
+	}
+}

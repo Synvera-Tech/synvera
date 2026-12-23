@@ -17,6 +17,7 @@ export type CodeModifierInfo = {
   via_rule: "CBHPM_DEFAULT" | "SPINE_50";
   decrement_pct?: number;
   max_quantity?: number;
+  default_quantity?: number;
   supported_modifiers: string[];
   source_document?: string;
   source_version?: string;
@@ -139,6 +140,7 @@ export type CompositionDetail = {
   requires_anesthesia: boolean;
   adjustments: string[];
   modifiers?: {
+    laterality?: "UNILATERAL" | "BILATERAL";
     anesthesia_assistant?: boolean;
     anesthesia_auxiliary_justification?: AnesthesiaAuxiliaryJustification;
     anesthesia_bilateral?: boolean;

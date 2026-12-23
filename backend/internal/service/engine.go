@@ -220,7 +220,7 @@ func calculate(
 		billingMode, viaRule, lateralityRule, decrementPct := resolveCodeRules(c, modifiers)
 		baseVal := porteValues[c.Porte]
 		qtyMult := calculateQuantityMultiplier(billingMode, c.QuantitySelected, decrementPct)
-		latMult := calculateLateralityMultiplier(c.Laterality, c.LateralitySupport, lateralityRule)
+		latMult := calculateLateralityMultiplier(c.Laterality, c.LateralitySupport, lateralityRule, accessRoute)
 		adjVal := baseVal * qtyMult * latMult
 
 		entries[i] = entry{

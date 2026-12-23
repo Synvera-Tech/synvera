@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Calculator, Check, Route, X } from "lucide-react";
 import type { CBHPMCode, AccessRouteType } from "@/lib/procedure/types";
-import { quantityFor, quantityLabel, supportsQuantity } from "@/lib/procedure/payload-builders";
+import { selectedQuantity, quantityLabel, supportsQuantity } from "@/lib/procedure/payload-builders";
 import { cn } from "@/components/ui/utils";
 
 interface SelectedCodesPanelProps {
@@ -146,7 +146,7 @@ export function SelectedCodesPanel({
                       <QuantityInput
                         id={`code-qty-${c.code}`}
                         code={c.code}
-                        value={quantityFor(codeQuantities, c.code)}
+                        value={selectedQuantity(codeQuantities, c)}
                         onChange={(qty) => onCodeQuantityChange(c.code, qty)}
                       />
                     </div>
@@ -158,7 +158,7 @@ export function SelectedCodesPanel({
                     >
                       <span className="text-[10.5px] font-semibold uppercase tracking-[0.4px]">Qtd</span>
                       <span className="w-16 text-center font-grotesk text-xs font-semibold tabular-nums">
-                        {quantityFor(codeQuantities, c.code)}
+                        {selectedQuantity(codeQuantities, c)}
                       </span>
                       <span className="sr-only">(fixa)</span>
                     </div>

@@ -145,8 +145,26 @@ This addendum **extends** the ADR; no invariant is reversed.
 - In-memory lookup is keyed by `(cbhpm_code, specialty)`, matching the table's UNIQUE constraint. It was
   keyed by code alone, which would drop one rule for codes present in both domains (`2.01.03.30-1`).
 - `via_rule = 'CBHPM_DEFAULT'` and `laterality_rule = 'NONE'`: SBN keeps the CBHPM 4.1/4.2 rates.
-- **Still open:** 10 codes whose multiplier depends on the procedure sheet do not fit the per-code key and
-  need a procedure-scoped rule. Conflicting rules await a clinical decision.
+- Codes whose multiplier depends on the procedure sheet did not fit the per-code key: see addendum 2.
+
+## Addendum 2 (2026-12-23): procedure-scoped rules
+
+Some SBN multipliers are stated by one procedure sheet, not by the code: the electrode code
+`3.14.01.10-4` is billed per target in deep brain stimulation but once in ICP monitoring.
+
+- **Decision:** new table `procedure_code_modifiers`, keyed `(sbn_procedure_id, cbhpm_code)` (migration 032,
+  seeded by 033). Rows are always linear and override the code-level rule for that procedure.
+- **Alternative rejected:** a nullable procedure column in `cbhpm_code_modifiers`. Builds already deployed
+  would ignore the column and apply a sheet rule to every procedure.
+- `default_quantity` holds the number printed in the sheet ("valor x4"). It only prefills the UI; the engine
+  bills the quantity it receives.
+- `laterality_rule = 'CBHPM_4_3'`, reserved since migration 027, is now implemented: the second side is billed
+  at 50% (same route) or 70% (different routes). Used by `3.02.15.02-1` only.
+- With several procedures selected, a sheet rule applies to that code in the whole composition.
+- **Limitation:** compositions store only the first procedure id, so sheet rules of additional procedures are
+  not applied when a composition is reopened.
+- Conflicts between manuals were settled by technical recommendation and still need clinical review:
+  [sbn-modifiers-matrix.md](../audits/sbn-modifiers-matrix.md), section C.
 
 ## Supersession
 

@@ -118,19 +118,20 @@ export function useProcedureSelection({
   // ── Derived values ──────────────────────────────────────────────────────
 
   const allCbhpmCodes = useMemo(() => {
-    const seen = new Set<string>();
-    const codes: CBHPMCode[] = [];
+    const byCode = new Map<string, CBHPMCode>();
     for (const proc of selectedProcedures) {
       const detail = detailsMap[proc.id];
       if (!detail) continue;
       for (const c of detail.cbhpm_codes) {
-        if (!seen.has(c.code)) {
-          seen.add(c.code);
-          codes.push(withProcedureDomain(c, detail.domain));
-        }
+        const code = withProcedureDomain(c, detail.domain);
+        const known = byCode.get(c.code);
+        if (!known) byCode.set(c.code, code);
+        // A rule may come from one procedure's sheet only; the engine applies it to the composition.
+        else if (!known.modifier && code.modifier && known.specialty === code.specialty)
+          byCode.set(c.code, { ...known, modifier: code.modifier });
       }
     }
-    return codes;
+    return [...byCode.values()];
   }, [selectedProcedures, detailsMap]);
 
   // ── Multi-procedure change handler ──────────────────────────────────────

@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"time"
 )
 
@@ -95,6 +96,7 @@ type CodeModifier struct {
 	ViaRule            string   // CBHPM_DEFAULT | SPINE_50
 	DecrementPct       *float64 // for PER_STRUCTURE_DECREMENT; nil otherwise
 	MaxQuantity        *int     // UI cap; nil = unbounded
+	DefaultQuantity    *int     // quantity printed in the procedure sheet ("valor x4"); nil = 1
 	SupportedModifiers []string // UI hints, e.g. ["segment_count"]
 	SourceDocument     string
 	SourceVersion      string
@@ -119,6 +121,14 @@ func NewCodeModifiers(mods ...CodeModifier) CodeModifiers {
 	for _, m := range mods {
 		out[CodeModifierKey{CBHPMCode: m.CBHPMCode, Specialty: m.Specialty}] = m
 	}
+	return out
+}
+
+// Override returns a copy where the given rules replace those with the same code and specialty.
+func (m CodeModifiers) Override(rules CodeModifiers) CodeModifiers {
+	out := make(CodeModifiers, len(m)+len(rules))
+	maps.Copy(out, m)
+	maps.Copy(out, rules)
 	return out
 }
 
