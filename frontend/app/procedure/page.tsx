@@ -142,18 +142,6 @@ function ProcedureContent({
   });
   const auxiliariesCount = calculation?.principal_procedure.num_auxiliaries ?? 0;
 
-  const principalCode = calculation?.principal_procedure.cbhpm_code ?? null;
-  const principalCbhpmCode = principalCode
-    ? procedureState.allCbhpmCodes.find((c) => c.code === principalCode)
-    : null;
-  const principalBillingMode =
-    principalCbhpmCode?.modifier?.billing_mode ?? principalCbhpmCode?.billing_mode;
-  const quantityPrincipalCode =
-    principalBillingMode &&
-    ["PER_SEGMENT", "PER_VERTEBRA", "PER_STRUCTURE", "PER_STRUCTURE_DECREMENT"].includes(principalBillingMode)
-      ? principalCode
-      : null;
-
   const compositionState = useCompositionPersistence({
     selectedProcedures: procedureState.selectedProcedures,
     allCbhpmCodes: procedureState.allCbhpmCodes,
@@ -238,9 +226,6 @@ function ProcedureContent({
             onProceduresChange={procedureState.handleProceduresChange}
             onSearch={procedureState.setSearchQuery}
             initialQuery={initialQuery}
-            principalCode={quantityPrincipalCode}
-            codeQuantities={codeQuantities}
-            onCodeQuantityChange={setCodeQuantity}
           />
 
           {(() => {
@@ -282,6 +267,8 @@ function ProcedureContent({
                 allCbhpmCodes={procedureState.allCbhpmCodes}
                 selectedCodes={procedureState.selectedCodes}
                 onToggleCode={procedureState.toggleCode}
+                codeQuantities={codeQuantities}
+                onCodeQuantityChange={setCodeQuantity}
                 accessRoute={accessRoute}
                 onAccessRouteChange={setAccessRoute}
               />

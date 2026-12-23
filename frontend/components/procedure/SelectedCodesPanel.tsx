@@ -1,22 +1,78 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Calculator, Check, Route, X } from "lucide-react";
 import type { CBHPMCode, AccessRouteType } from "@/lib/procedure/types";
+import { quantityFor, supportsQuantity } from "@/lib/procedure/payload-builders";
 import { cn } from "@/components/ui/utils";
 
 interface SelectedCodesPanelProps {
   allCbhpmCodes: CBHPMCode[];
   selectedCodes: Set<string>;
   onToggleCode: (code: string) => void;
+  codeQuantities: Record<string, number>;
+  onCodeQuantityChange: (code: string, quantity: number) => void;
   accessRoute: AccessRouteType;
   onAccessRouteChange: (route: AccessRouteType) => void;
 }
 
+function QuantityInput({
+  id,
+  code,
+  value,
+  onChange,
+}: {
+  id: string;
+  code: string;
+  value: number;
+  onChange: (quantity: number) => void;
+}) {
+  const [draft, setDraft] = useState(String(value));
+
+  useEffect(() => {
+    setDraft(String(value));
+  }, [value]);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value;
+    setDraft(raw);
+    const parsed = Number.parseInt(raw, 10);
+    if (!Number.isNaN(parsed) && parsed >= 1) {
+      onChange(parsed);
+    }
+  };
+
+  const handleBlur = () => {
+    const parsed = Number.parseInt(draft, 10);
+    const clamped = Number.isNaN(parsed) || parsed < 1 ? 1 : parsed;
+    setDraft(String(clamped));
+    if (clamped !== value) {
+      onChange(clamped);
+    }
+  };
+
+  return (
+    <input
+      id={id}
+      type="number"
+      min={1}
+      step={1}
+      inputMode="numeric"
+      aria-label={`Quantidade de ${code}`}
+      value={draft}
+      onChange={handleChange}
+      onBlur={handleBlur}
+      className="h-8 w-16 rounded-lg border border-stone-200 bg-white px-2 text-center font-grotesk text-xs font-semibold tabular-nums text-stone-900 outline-none transition-colors focus:border-primary dark:border-stone-700 dark:bg-[#11100F] dark:text-stone-100 dark:focus:border-[#A18C63]"
+    />
+  );
+}
 
 export function SelectedCodesPanel({
   allCbhpmCodes,
   selectedCodes,
   onToggleCode,
+  codeQuantities,
+  onCodeQuantityChange,
   accessRoute,
   onAccessRouteChange,
 }: SelectedCodesPanelProps) {
@@ -78,14 +134,42 @@ export function SelectedCodesPanel({
               </div>
 
               {checked && (
-                <button
-                  type="button"
-                  onClick={() => onToggleCode(c.code)}
-                  aria-label={`Remover ${c.code}`}
-                  className="mt-0.5 shrink-0 cursor-pointer text-stone-300 transition-colors hover:text-red-400 dark:text-stone-600"
-                >
-                  <X size={14} />
-                </button>
+                <div className="flex shrink-0 items-center gap-2">
+                  {supportsQuantity(c) ? (
+                    <div className="flex items-center gap-1.5">
+                      <label
+                        htmlFor={`code-qty-${c.code}`}
+                        className="text-[10.5px] font-semibold uppercase tracking-[0.4px] text-stone-400 dark:text-stone-500"
+                      >
+                        Qtd
+                      </label>
+                      <QuantityInput
+                        id={`code-qty-${c.code}`}
+                        code={c.code}
+                        value={quantityFor(codeQuantities, c.code)}
+                        onChange={(qty) => onCodeQuantityChange(c.code, qty)}
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      data-testid={`fixed-qty-${c.code}`}
+                      title="O cálculo não multiplica este código por quantidade."
+                      className="flex items-center gap-1.5 text-stone-500 dark:text-stone-400"
+                    >
+                      <span className="text-[10.5px] font-semibold uppercase tracking-[0.4px]">Qtd</span>
+                      <span className="w-16 text-center font-grotesk text-xs font-semibold tabular-nums">1</span>
+                      <span className="sr-only">(fixa)</span>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onToggleCode(c.code)}
+                    aria-label={`Remover ${c.code}`}
+                    className="mt-0.5 shrink-0 cursor-pointer text-stone-300 transition-colors hover:text-red-400 dark:text-stone-600"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
               )}
             </div>
           );
