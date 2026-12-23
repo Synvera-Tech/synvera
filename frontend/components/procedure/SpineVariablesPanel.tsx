@@ -81,7 +81,7 @@ export function SpineVariablesPanel({
   if (codesWithRules.length === 0 && !hasLateralitySupport) return null;
 
   return (
-    <div className="space-y-4 rounded-2xl border border-stone-100 dark:border-stone-800 p-4">
+    <div className="mb-5 space-y-4 rounded-2xl border border-stone-100 dark:border-stone-800 p-4">
       <div className="flex items-center gap-2">
         <Stethoscope aria-hidden="true" className="text-primary" size={15} />
         <span className="text-[13px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
