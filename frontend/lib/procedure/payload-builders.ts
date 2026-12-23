@@ -27,6 +27,20 @@ export function quantityFor(quantities: CodeQuantities, code: string): number {
   return q && q > 0 ? q : 1;
 }
 
+// Billing modes the engine scales by quantity (Manual de Coluna 3ª ed. 2025, p.9: per segment,
+// per vertebra, per structure). Every other code is billed ×1 regardless of quantity.
+const QUANTITY_BILLING_MODES = new Set([
+  "PER_SEGMENT",
+  "PER_VERTEBRA",
+  "PER_STRUCTURE",
+  "PER_STRUCTURE_DECREMENT",
+]);
+
+// Mirrors the engine's rule resolution: the normative modifier wins over the catalog mode.
+export function supportsQuantity(c: Pick<CBHPMCode, "billing_mode" | "modifier">): boolean {
+  return QUANTITY_BILLING_MODES.has(c.modifier?.billing_mode ?? c.billing_mode ?? "PER_PROCEDURE");
+}
+
 // ── Code entry ───────────────────────────────────────────────────────────────
 
 export function buildCodeEntry(

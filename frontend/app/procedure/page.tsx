@@ -267,6 +267,8 @@ function ProcedureContent({
                 allCbhpmCodes={procedureState.allCbhpmCodes}
                 selectedCodes={procedureState.selectedCodes}
                 onToggleCode={procedureState.toggleCode}
+                codeQuantities={codeQuantities}
+                onCodeQuantityChange={setCodeQuantity}
                 accessRoute={accessRoute}
                 onAccessRouteChange={setAccessRoute}
               />
