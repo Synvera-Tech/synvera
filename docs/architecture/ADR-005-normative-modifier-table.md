@@ -133,6 +133,21 @@ CREATE TABLE cbhpm_code_modifiers (
 - A modifier row with a wrong `billing_mode` directly mis-prices a procedure; seed entries must carry verbatim
   provenance and be clinically verified (`verified_by`) before `implemented_at` is set.
 
+## Addendum (2026-12-23): SBN per-unit rules
+
+The original decision assumed "neurosurgery codes require no rows". A re-reading of the SBN 2018 manual
+proved this wrong: 30 codes carry multipliers (see [sbn-modifiers-matrix.md](../audits/sbn-modifiers-matrix.md)).
+This addendum **extends** the ADR; no invariant is reversed.
+
+- 16 codes whose rule belongs to the code itself are seeded with `specialty = 'NEUROSURGERY'` (migration 031).
+- They reuse `PER_STRUCTURE` (linear ×N). The billed unit (vessel, day, target…) is the existing
+  `supported_modifiers` hint, so no schema or enum change was needed.
+- In-memory lookup is keyed by `(cbhpm_code, specialty)`, matching the table's UNIQUE constraint. It was
+  keyed by code alone, which would drop one rule for codes present in both domains (`2.01.03.30-1`).
+- `via_rule = 'CBHPM_DEFAULT'` and `laterality_rule = 'NONE'`: SBN keeps the CBHPM 4.1/4.2 rates.
+- **Still open:** 10 codes whose multiplier depends on the procedure sheet do not fit the per-code key and
+  need a procedure-scoped rule. Conflicting rules await a clinical decision.
+
 ## Supersession
 
 This ADR extends ADR-002 (JSONB composition model) and ADR-003 (no dead modifier tables) and is independent of,

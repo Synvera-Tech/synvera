@@ -12,7 +12,7 @@ import type {
   CalculationResult,
 } from "@/lib/procedure/types";
 import { money, formatAssistantReasons } from "@/lib/procedure/formatters";
-import { buildCodeEntry, parseShareQuantities, parseShareJustification, quantityFor } from "@/lib/procedure/payload-builders";
+import { buildCodeEntry, parseShareQuantities, parseShareJustification, quantityFor, withProcedureDomain } from "@/lib/procedure/payload-builders";
 
 // ─── Print + screen CSS ───────────────────────────────────────────────────────
 
@@ -268,7 +268,7 @@ function ShareContent() {
           .map((code) => {
             const match = procData.cbhpm_codes.find((c) => c.code === code);
             if (!match || !match.porte) return null;
-            return buildCodeEntry(match, { quantity_selected: quantityFor(codeQuantities, code), laterality });
+            return buildCodeEntry(withProcedureDomain(match, procData.domain), { quantity_selected: quantityFor(codeQuantities, code), laterality });
           })
           .filter((c): c is NonNullable<typeof c> => c !== null);
 

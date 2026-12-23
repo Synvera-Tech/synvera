@@ -426,7 +426,7 @@ type CBHPMCodeEntry struct {
 	// LateralitySupport Whether bilateral billing is explicitly supported for this procedure.
 	LateralitySupport bool `json:"laterality_support"`
 
-	// Modifier Normative per-code billing modifier sourced from the spine coding manual (ADR-005, table cbhpm_code_modifiers). READ-ONLY metadata. As of this release it is informational and does NOT affect fee calculations — the engine still bills by the catalog billing_mode. Present only for codes that have a normative rule.
+	// Modifier Normative per-code billing modifier sourced from the spine (2025) or SBN neurosurgery (2018) coding manual (ADR-005, table cbhpm_code_modifiers). READ-ONLY metadata: the engine applies the same rule server-side, overriding the client billing_mode. Present only for codes with a rule in the procedure's domain.
 	Modifier *CodeModifierInfo `json:"modifier,omitempty"`
 
 	// NumAuxiliaries Normative number of auxiliary surgeons specified by the CBHPM. Read-only; zero is an explicit rule.
@@ -569,7 +569,7 @@ type CodeBreakdown struct {
 	QuantitySelected int `json:"quantity_selected"`
 }
 
-// CodeModifierInfo Normative per-code billing modifier sourced from the spine coding manual (ADR-005, table cbhpm_code_modifiers). READ-ONLY metadata. As of this release it is informational and does NOT affect fee calculations — the engine still bills by the catalog billing_mode. Present only for codes that have a normative rule.
+// CodeModifierInfo Normative per-code billing modifier sourced from the spine (2025) or SBN neurosurgery (2018) coding manual (ADR-005, table cbhpm_code_modifiers). READ-ONLY metadata: the engine applies the same rule server-side, overriding the client billing_mode. Present only for codes with a rule in the procedure's domain.
 type CodeModifierInfo struct {
 	// BillingMode Billing mode declared by the normative modifier layer (ADR-005). Superset of BillingMode adding PER_STRUCTURE_DECREMENT (first structure 100%, each additional at a fixed percentage — e.g. costectomy). Informational metadata only; the valuation engine does not consume it yet (separately-approved activation step).
 	BillingMode NormativeBillingMode       `json:"billing_mode"`
@@ -590,7 +590,7 @@ type CodeModifierInfo struct {
 	SourcePage    *int    `json:"source_page,omitempty"`
 	SourceVersion *string `json:"source_version,omitempty"`
 
-	// SupportedModifiers UI hints, e.g. ["segment_count", "endoscopic_access"].
+	// SupportedModifiers UI hints, e.g. ["segment_count", "endoscopic_access"]. A "*_count" hint names the billed unit (vessel_count, day_count, ...).
 	SupportedModifiers []string `json:"supported_modifiers"`
 
 	// ViaRule Access-route regime when this code is an additional procedure.

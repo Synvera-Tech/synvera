@@ -11,6 +11,7 @@ do nothing** (table empty ⇒ no modifiers). All are additive and idempotent.
 - [ ] `026_spine_procedure_source.sql` — provenance columns + backfill (if not already applied).
 - [ ] `027_cbhpm_code_modifiers.sql` — `CREATE TABLE cbhpm_code_modifiers`.
 - [ ] `028_seed_cbhpm_code_modifiers.sql` — seed (24 CONFIRMED rows).
+- [ ] `031_seed_sbn_code_modifiers.sql` — seed (16 SBN per-unit rows). **Changes SBN totals** when quantity > 1. Deploy the backend first: older builds key rules by code only and would drop the spine rule for `2.01.03.30-1`.
 - [ ] `029_cbhpm_anesthetic_portes.sql` — `cbhpm_codes.anesthetic_porte` column + seed (190 codes). Required for the porte-derived anesthesiologist fee.
 
 Apply: `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f backend/db/migrations/02X_*.sql`
@@ -20,8 +21,8 @@ Apply: `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f backend/db/migrations/02X_*.s
 
 ## 2. Post-migration verification (production DB)
 
-- [ ] `SELECT count(*) FROM cbhpm_code_modifiers;` → **24**.
-- [ ] Distribution: 11 PER_SEGMENT · 7 PER_VERTEBRA · 2 PER_STRUCTURE · 1 PER_STRUCTURE_DECREMENT · 3 PER_PROCEDURE.
+- [ ] `SELECT count(*) FROM cbhpm_code_modifiers;` → **40** (24 SPINE, 16 NEUROSURGERY).
+- [ ] SPINE distribution: 11 PER_SEGMENT · 7 PER_VERTEBRA · 2 PER_STRUCTURE · 1 PER_STRUCTURE_DECREMENT · 3 PER_PROCEDURE.
 - [ ] `SELECT count(*) FROM sbn_procedures WHERE source_document IS NOT NULL;` > 0 (026 applied).
 
 ## 3. Build / codegen integrity (CI)

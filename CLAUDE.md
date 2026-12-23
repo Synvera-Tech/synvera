@@ -371,8 +371,9 @@ Per-code, domain-aware billing rules. See `docs/procedure-domain-modifiers.md` (
 
 - **Universal** (both domains) — urgency/emergency (+30%), pediatric (+100/50/30%), auxiliaries
   (60/40/30/30%), anesthesiologist. Never hide these for spine; never move them to "spine".
-- **Neurosurgery (SBN)** — default `PER_PROCEDURE`, via CBHPM 4.1/4.2. No per-code modifiers exist
-  in the SBN manual.
+- **Neurosurgery (SBN)** — default `PER_PROCEDURE`, via CBHPM 4.1/4.2. 16 codes are billed per unit
+  (vessel, target, muscle, hour, day…), seeded by migration 031. Rules that conflict between manuals
+  or depend on the procedure sheet are NOT implemented: see `docs/audits/sbn-modifiers-matrix.md`.
 - **Spine** — per-code variants: segment/vertebra/structure count (×N), costectomy
   (100% + 30%/additional), endoscopic/complementary (once per surgery), bilateral no-duplicate (R3),
   spine via 50% incl. 360° (R12).
@@ -380,24 +381,25 @@ Per-code, domain-aware billing rules. See `docs/procedure-domain-modifiers.md` (
 ### Contextual rendering
 
 The Procedure Page renders only the controls a procedure/code supports. A CBHPM code carries
-`modifier` (from `ProcedureDetail`) **only** when the API attached it (SPINE domain) — that presence
-is the domain signal. Do not render generic dead controls. `SpineVariablesPanel.tsx` is the component.
+`modifier` (from `ProcedureDetail`) **only** when the API attached it (a rule exists for that code in
+the procedure's domain). The domain signal is `specialty`, not the presence of `modifier`. Do not render generic dead controls. `SpineVariablesPanel.tsx` is the component.
 
 ### Backend is the source of truth
 
 The engine, not the client, decides which rule applies. `POST /api/calculate` enriches each code from
 `cbhpm_code_modifiers` (`repository.GetCodeModifiers`) and overrides `billing_mode`/via/laterality via
 `service.CalculateWithPortesAndModifiers`. The frontend sends only `quantity_selected` per code. A
-SPINE modifier applies only when `specialty == SPINE` (domain gating); neuro results never change.
+modifier applies only when its `specialty` matches the code's (domain gating): spine rules never
+affect neuro procedures, nor the reverse.
 
 ### Data model & rules
 
-- `cbhpm_code_modifiers` (migration 027, seeded by 028 from `code_modifiers.json`) is the normative
+- `cbhpm_code_modifiers` (migration 027, seeded by 028 (SPINE) and 031 (SBN) from `code_modifiers.json`) is the normative
   layer, keyed `UNIQUE(cbhpm_code, specialty)`, opt-in (absence ⇒ `PER_PROCEDURE`). Carries
   provenance (`source_document/page/excerpt`, `confidence`); only `CONFIRMED` rules are seeded.
 - Single source of truth: `backend/internal/repository/code_modifiers.json` feeds **both** the
   Postgres seed (via `data/generate_code_modifiers_seed.py`) and `FileRepository` — keep them in
-  parity; regenerate the seed, never hand-edit migration 028.
+  parity; regenerate the seed, never hand-edit migrations 028 or 031.
 - Resolved: R14 — the principal is the **highest porte** (CBHPM 4.1), via `service.porteRank`, not the
   highest adjusted value (stable tie-break: first code in payload order). R21 — anesthesia is
   porte-derived (AN0–AN8 → equivalent porte → value; `service/anesthesia.go`, migration 029).
