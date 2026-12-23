@@ -388,10 +388,10 @@ components:
     CodeModifierInfo:
       type: object
       description: >
-        Normative per-code billing modifier sourced from the spine coding manual
-        (ADR-005, table cbhpm_code_modifiers). READ-ONLY metadata. As of this release it
-        is informational and does NOT affect fee calculations — the engine still bills by
-        the catalog billing_mode. Present only for codes that have a normative rule.
+        Normative per-code billing modifier sourced from the spine (2025) or SBN
+        neurosurgery (2018) coding manual (ADR-005, table cbhpm_code_modifiers). READ-ONLY
+        metadata: the engine applies the same rule server-side, overriding the client
+        billing_mode. Present only for codes with a rule in the procedure's domain.
       required: [billing_mode, laterality_rule, via_rule, supported_modifiers, confidence]
       properties:
         billing_mode:
@@ -414,7 +414,7 @@ components:
           type: array
           items:
             type: string
-          description: UI hints, e.g. ["segment_count", "endoscopic_access"].
+          description: UI hints, e.g. ["segment_count", "endoscopic_access"]. A "*_count" hint names the billed unit (vessel_count, day_count, ...).
         source_document:
           type: string
         source_version:

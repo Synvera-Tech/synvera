@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Calculator, Check, Route, X } from "lucide-react";
 import type { CBHPMCode, AccessRouteType } from "@/lib/procedure/types";
-import { quantityFor, supportsQuantity } from "@/lib/procedure/payload-builders";
+import { quantityFor, quantityLabel, supportsQuantity } from "@/lib/procedure/payload-builders";
 import { cn } from "@/components/ui/utils";
 
 interface SelectedCodesPanelProps {
@@ -139,9 +139,9 @@ export function SelectedCodesPanel({
                     <div className="flex items-center gap-1.5">
                       <label
                         htmlFor={`code-qty-${c.code}`}
-                        className="text-[10.5px] font-semibold uppercase tracking-[0.4px] text-stone-400 dark:text-stone-500"
+                        className="max-w-20 text-right text-[10.5px] font-semibold uppercase leading-tight tracking-[0.4px] text-stone-500 dark:text-stone-400"
                       >
-                        Qtd
+                        {quantityLabel(c)}
                       </label>
                       <QuantityInput
                         id={`code-qty-${c.code}`}
@@ -153,11 +153,13 @@ export function SelectedCodesPanel({
                   ) : (
                     <div
                       data-testid={`fixed-qty-${c.code}`}
-                      title="O cálculo não multiplica este código por quantidade."
+                      title="A quantidade deste código não pode ser alterada."
                       className="flex items-center gap-1.5 text-stone-500 dark:text-stone-400"
                     >
                       <span className="text-[10.5px] font-semibold uppercase tracking-[0.4px]">Qtd</span>
-                      <span className="w-16 text-center font-grotesk text-xs font-semibold tabular-nums">1</span>
+                      <span className="w-16 text-center font-grotesk text-xs font-semibold tabular-nums">
+                        {quantityFor(codeQuantities, c.code)}
+                      </span>
                       <span className="sr-only">(fixa)</span>
                     </div>
                   )}

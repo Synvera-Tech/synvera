@@ -26,3 +26,43 @@ test("each code has its own quantity, editable only when the manual multiplies i
   const body = JSON.stringify(await (await recalculated).json());
   expect(body).toMatch(/"quantity_multiplier":3\b/);
 });
+
+// Manual SBN 2018 p.99: selective angiography is billed per vessel ("valor x4").
+test("SBN per-vessel code is multiplied and the shared link reproduces the total", async ({ page, context }) => {
+  const VESSEL = "4.08.12.04-9";
+  await page.goto("/procedure?q=Angiografia%20cerebral%20de%204%20vasos");
+  await page.getByText("ANGIOGRAFIA CEREBRAL DE 4 VASOS", { exact: false }).first().click();
+
+  const quantity = page.getByLabel(`Quantidade de ${VESSEL}`);
+  await expect(quantity).toHaveValue("1");
+  await expect(page.locator(`label[for="code-qty-${VESSEL}"]`)).toHaveText("Vasos");
+  await expect(page.getByText("Multiplicadores e Regras de Cobrança (Coluna)")).toHaveCount(0);
+
+  const isTimesFour = (r: import("@playwright/test").Response) =>
+    r.url().includes("/api/calculate") &&
+    (r.request().postDataJSON().selected_codes as { cbhpm_code: string; quantity_selected: number }[]).some(
+      (c) => c.cbhpm_code === VESSEL && c.quantity_selected === 4,
+    );
+  const recalculated = page.waitForResponse(isTimesFour);
+  await quantity.fill("4");
+  const response = await recalculated;
+  const result = await response.json();
+  const line = (b: typeof result) =>
+    b.code_breakdown.find((c: { cbhpm_code: string }) => c.cbhpm_code === VESSEL);
+  expect(line(result).quantity_multiplier).toBe(4);
+
+  const payload = response.request().postDataJSON();
+  const params = new URLSearchParams({
+    sbn: payload.selected_procedure_ids.join(","),
+    codes: payload.selected_codes.map((c: { cbhpm_code: string }) => c.cbhpm_code).join(","),
+    an: payload.requires_anesthesia ? "1" : "0",
+    route: payload.access_route_type,
+    qty: `${VESSEL}:4`,
+  });
+  const shared = await context.newPage();
+  const sharedCalculation = shared.waitForResponse(isTimesFour);
+  await shared.goto(`/share?${params}`);
+  const sharedResult = await (await sharedCalculation).json();
+  expect(line(sharedResult).quantity_multiplier).toBe(4);
+  expect(sharedResult.final_total).toBe(result.final_total);
+});

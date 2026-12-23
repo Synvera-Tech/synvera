@@ -59,8 +59,8 @@ function ruleDetail(m: CodeModifierInfo): string {
 //
 // For each selected code that carries a normative modifier (ADR-005), renders the applicable
 // control: a functional quantity selector for countable codes (segment/vertebra/structure),
-// or an informational line for once-per-surgery codes. A code only carries `modifier` when the
-// API attached it (SPINE domain), so neurosurgery procedures show no cards here.
+// or an informational line for once-per-surgery codes. SBN codes may also carry a
+// `modifier`, but its citation and rules are not the spine manual's, so they are excluded here.
 export function SpineVariablesPanel({
   allCbhpmCodes,
   selectedCodes,
@@ -69,7 +69,9 @@ export function SpineVariablesPanel({
   codeQuantities,
   onCodeQuantityChange,
 }: SpineVariablesPanelProps) {
-  const codesWithRules = allCbhpmCodes.filter((c) => selectedCodes.has(c.code) && c.modifier);
+  const codesWithRules = allCbhpmCodes.filter(
+    (c) => selectedCodes.has(c.code) && c.specialty === "SPINE" && c.modifier,
+  );
   const hasLateralitySupport = allCbhpmCodes.some((c) => selectedCodes.has(c.code) && c.laterality_support);
 
   if (codesWithRules.length === 0 && !hasLateralitySupport) return null;

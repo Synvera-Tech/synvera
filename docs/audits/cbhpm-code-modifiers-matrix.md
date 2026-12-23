@@ -100,6 +100,8 @@
 
 ## 7. NEUROSURGERY (SBN) — regra geral
 
+> **Corrigido em 2026-12-23:** esta seção está errada ao afirmar que o Manual SBN não tem modificadores por código. Ver [sbn-modifiers-matrix.md](sbn-modifiers-matrix.md).
+
 Não foi encontrado, no Manual SBN 2018, **nenhum modificador por-código** equivalente às listas da p.9 do Manual de Coluna. O SBN define pacotes de procedimento e `num_auxiliaries`; as regras financeiras remetem à CBHPM.
 
 | Aspecto | Regra | Doc | Pág. |

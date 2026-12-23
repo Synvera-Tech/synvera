@@ -30,8 +30,10 @@ na API. Ambos os domínios alimentam o **mesmo** motor de cálculo.
 Esses controles **não** desaparecem em procedimentos de coluna nem são exclusivos de coluna.
 
 ### B. Específicos da Neurocirurgia (SBN)
-Aparecem apenas para procedimentos `NEUROSURGERY`. Não há, no Manual SBN, modificadores
-por-código equivalentes às listas da coluna; o default é `PER_PROCEDURE` com via CBHPM 4.1/4.2.
+Aparecem apenas para procedimentos `NEUROSURGERY`. O default é `PER_PROCEDURE` com via CBHPM 4.1/4.2.
+O Manual SBN cobra 16 códigos por unidade (vaso, alvo, músculo, hora, dia…): a quantidade é editável
+na lista "Composição CBHPM", com o rótulo da unidade. Regras pendentes e conflitos em
+[audits/sbn-modifiers-matrix.md](audits/sbn-modifiers-matrix.md).
 
 ### C. Específicos da Cirurgia de Coluna (SPINE)
 Aparecem apenas para procedimentos `SPINE` e **apenas quando o código os suporta**:
@@ -57,9 +59,9 @@ seleciona procedimento
 → NÃO renderiza um controle quando o código não o suporta
 ```
 
-O componente que faz isso é `frontend/components/procedure/SpineVariablesPanel.tsx`. A presença
-de `modifier` no código (anexado pelo backend só para domínio SPINE) é o próprio sinal de domínio —
-não há campos mortos genéricos.
+O componente que faz isso é `frontend/components/procedure/SpineVariablesPanel.tsx`. O sinal
+de domínio é `specialty`; `modifier` só indica que existe regra para o código naquele domínio. A
+quantidade por código fica em `SelectedCodesPanel.tsx`, editável só quando o motor multiplica.
 
 ## Backend como fonte de verdade
 
@@ -69,7 +71,7 @@ resolve cada código contra `cbhpm_code_modifiers` (via `repository.GetCodeModif
 (`service.CalculateWithPortesAndModifiers`). O frontend envia apenas a **quantidade por código**
 (`quantity_selected`); qual regra aplicar é decidido pelo backend.
 
-Gating de domínio: um modificador SPINE só é aplicado quando `specialty == SPINE`. O mesmo código
+Gating de domínio: um modificador só é aplicado quando sua `specialty` é a do código enviado. O mesmo código
 CBHPM (ex.: laminectomia 3.07.15.19-9) em um procedimento neuro **não** recebe a regra de coluna.
 
 ## Persistência e auditoria

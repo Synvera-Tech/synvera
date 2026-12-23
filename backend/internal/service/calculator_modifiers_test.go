@@ -30,7 +30,7 @@ func TestModifiers_PerVertebraMultiplies(t *testing.T) {
 	codes := []models.SelectedCode{{
 		CBHPMCode: "VERT", Porte: "X", Specialty: models.SpecialtySpine, QuantitySelected: qty,
 	}}
-	mods := map[string]models.CodeModifier{"VERT": spineMod("VERT", "PER_VERTEBRA", nil)}
+	mods := models.NewCodeModifiers(spineMod("VERT", "PER_VERTEBRA", nil))
 
 	got := CalculateWithPortesAndModifiers(codes, 0, false, models.AccessRouteSame, nil, modTestPortes, mods, nil, false)
 
@@ -53,7 +53,7 @@ func TestModifiers_StructureDecrement(t *testing.T) {
 	codes := []models.SelectedCode{{
 		CBHPMCode: "RIB", Porte: "X", Specialty: models.SpecialtySpine, QuantitySelected: qty,
 	}}
-	mods := map[string]models.CodeModifier{"RIB": spineMod("RIB", "PER_STRUCTURE_DECREMENT", &dec)}
+	mods := models.NewCodeModifiers(spineMod("RIB", "PER_STRUCTURE_DECREMENT", &dec))
 
 	got := CalculateWithPortesAndModifiers(codes, 0, false, models.AccessRouteSame, nil, modTestPortes, mods, nil, false)
 
@@ -72,7 +72,7 @@ func TestModifiers_BilateralNoDuplicate(t *testing.T) {
 		CBHPMCode: "LAT", Porte: "X", Specialty: models.SpecialtySpine,
 		LateralitySupport: true, Laterality: models.LateralityBilateral, QuantitySelected: 1,
 	}}
-	mods := map[string]models.CodeModifier{"LAT": spineMod("LAT", "PER_PROCEDURE", nil)}
+	mods := models.NewCodeModifiers(spineMod("LAT", "PER_PROCEDURE", nil))
 
 	withMods := CalculateWithPortesAndModifiers(codes, 0, false, models.AccessRouteSame, nil, modTestPortes, mods, nil, false)
 	if withMods.FinalTotal != 1000 {
@@ -93,10 +93,10 @@ func TestModifiers_SpineVia50EvenWhenDifferent(t *testing.T) {
 		{CBHPMCode: "P", Porte: "X", Specialty: models.SpecialtySpine, QuantitySelected: 1},
 		{CBHPMCode: "A", Porte: "Y", Specialty: models.SpecialtySpine, QuantitySelected: 1},
 	}
-	mods := map[string]models.CodeModifier{
-		"P": spineMod("P", "PER_PROCEDURE", nil),
-		"A": spineMod("A", "PER_PROCEDURE", nil),
-	}
+	mods := models.NewCodeModifiers(
+		spineMod("P", "PER_PROCEDURE", nil),
+		spineMod("A", "PER_PROCEDURE", nil),
+	)
 
 	got := CalculateWithPortesAndModifiers(codes, 0, false, models.AccessRouteDifferent, nil, modTestPortes, mods, nil, false)
 	if got.SurgeonBreakdown.SurgeonTotal != 1300 {
@@ -117,7 +117,7 @@ func TestModifiers_NeurosurgeryUnchanged(t *testing.T) {
 		{CBHPMCode: "P", Porte: "X", Specialty: models.SpecialtyNeurosurgery, QuantitySelected: 1},
 		{CBHPMCode: "A", Porte: "Y", Specialty: models.SpecialtyNeurosurgery, QuantitySelected: 1},
 	}
-	mods := map[string]models.CodeModifier{} // present but empty
+	mods := models.CodeModifiers{} // present but empty
 
 	withMods := CalculateWithPortesAndModifiers(codes, 0, false, models.AccessRouteDifferent, nil, modTestPortes, mods, nil, false)
 	legacy := CalculateWithPortesAndModifiers(codes, 0, false, models.AccessRouteDifferent, nil, modTestPortes, nil, nil, false)
@@ -134,11 +134,29 @@ func TestModifiers_PerProcedureIgnoresQuantity(t *testing.T) {
 	codes := []models.SelectedCode{{
 		CBHPMCode: "ENDO", Porte: "X", Specialty: models.SpecialtySpine, QuantitySelected: 5,
 	}}
-	mods := map[string]models.CodeModifier{"ENDO": spineMod("ENDO", "PER_PROCEDURE", nil)}
+	mods := models.NewCodeModifiers(spineMod("ENDO", "PER_PROCEDURE", nil))
 
 	got := CalculateWithPortesAndModifiers(codes, 0, false, models.AccessRouteSame, nil, modTestPortes, mods, nil, false)
 	if got.CodeBreakdown[0].QuantityMultiplier != 1 || got.FinalTotal != 1000 {
 		t.Errorf("endoscopic ×1: multiplier=%v final=%v, want 1 and 1000",
 			got.CodeBreakdown[0].QuantityMultiplier, got.FinalTotal)
+	}
+}
+
+// SBN per-unit codes multiply linearly but keep the standard CBHPM 4.1/4.2 access-route rate:
+// a ×4 per-vessel additional code on different routes is 600×4×0.7, never the spine 50%.
+func TestModifiers_NeurosurgeryPerUnitKeepsCBHPMRoute(t *testing.T) {
+	codes := []models.SelectedCode{
+		{CBHPMCode: "P", Porte: "X", Specialty: models.SpecialtyNeurosurgery, QuantitySelected: 1},
+		{CBHPMCode: "V", Porte: "Y", Specialty: models.SpecialtyNeurosurgery, QuantitySelected: 4},
+	}
+	mods := models.NewCodeModifiers(models.CodeModifier{
+		CBHPMCode: "V", Specialty: models.SpecialtyNeurosurgery, BillingMode: models.BillingModeStructure,
+		ViaRule: "CBHPM_DEFAULT", LateralityRule: "NONE",
+	})
+
+	got := CalculateWithPortesAndModifiers(codes, 0, false, models.AccessRouteDifferent, nil, modTestPortes, mods, nil, false)
+	if want := 1000 + 600*4*0.7; got.SurgeonBreakdown.SurgeonTotal != want {
+		t.Errorf("surgeon = %v, want %v", got.SurgeonBreakdown.SurgeonTotal, want)
 	}
 }

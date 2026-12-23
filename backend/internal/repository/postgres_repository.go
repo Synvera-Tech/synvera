@@ -824,9 +824,8 @@ func scanDocumentRows(rows pgx.Rows) ([]docsearch.SearchResult, error) {
 }
 
 // GetCodeModifiers returns the normative per-code billing modifiers (ADR-005),
-// keyed by CBHPM code. Read path only — the valuation engine does not consume the
-// result yet (roadmap stage N3), so calculations are unchanged.
-func (r *PostgresRepository) GetCodeModifiers() (map[string]models.CodeModifier, error) {
+// indexed by CBHPM code and specialty.
+func (r *PostgresRepository) GetCodeModifiers() (models.CodeModifiers, error) {
 	ctx := context.Background()
 	rows, err := r.pool.Query(ctx, `
 		SELECT cbhpm_code, specialty, billing_mode, laterality_rule, via_rule,
@@ -840,7 +839,7 @@ func (r *PostgresRepository) GetCodeModifiers() (map[string]models.CodeModifier,
 	}
 	defer rows.Close()
 
-	out := make(map[string]models.CodeModifier)
+	var mods []models.CodeModifier
 	for rows.Next() {
 		var (
 			code, specialty, billingMode, latRule, viaRule string
@@ -885,12 +884,12 @@ func (r *PostgresRepository) GetCodeModifiers() (map[string]models.CodeModifier,
 				return nil, fmt.Errorf("postgres: decode supported_modifiers for %s: %w", code, err)
 			}
 		}
-		out[code] = m
+		mods = append(mods, m)
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("postgres: code modifier rows: %w", err)
 	}
-	return out, nil
+	return models.NewCodeModifiers(mods...), nil
 }
 
 // GetAnestheticPortes returns the per-code anesthetic porte (AN0–AN8), keyed by CBHPM code.

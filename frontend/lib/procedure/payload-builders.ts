@@ -8,6 +8,7 @@
 
 import type {
   CBHPMCode,
+  ProcedureDetail,
   SpineBillingModifiers,
   AccessRouteType,
   SelectedCodePayload,
@@ -27,14 +28,40 @@ export function quantityFor(quantities: CodeQuantities, code: string): number {
   return q && q > 0 ? q : 1;
 }
 
-// Billing modes the engine scales by quantity (Manual de Coluna 3ª ed. 2025, p.9: per segment,
-// per vertebra, per structure). Every other code is billed ×1 regardless of quantity.
+// Billing modes the engine scales by quantity (per segment, vertebra or structure in the
+// spine manual; per vessel, day, target, etc. in the SBN manual). Every other code is billed ×1 regardless of quantity.
 const QUANTITY_BILLING_MODES = new Set([
   "PER_SEGMENT",
   "PER_VERTEBRA",
   "PER_STRUCTURE",
   "PER_STRUCTURE_DECREMENT",
 ]);
+
+// PT-BR unit shown next to the quantity, keyed by the API's "*_count" hint. Codes without a
+// specific unit fall back to "Qtd".
+const QUANTITY_UNIT_LABELS: Record<string, string> = {
+  vessel_count: "Vasos",
+  arterial_segment_count: "Segmentos arteriais",
+  target_count: "Alvos",
+  medullary_level_count: "Níveis medulares",
+  muscle_count: "Músculos",
+  topographic_unit_count: "Unid. topográficas",
+  hour_count: "Horas",
+  period_12h_count: "Períodos de 12 h",
+  day_count: "Dias",
+};
+
+export function quantityLabel(c: Pick<CBHPMCode, "modifier">): string {
+  const hint = c.modifier?.supported_modifiers.find((s) => s in QUANTITY_UNIT_LABELS);
+  return hint ? QUANTITY_UNIT_LABELS[hint] : "Qtd";
+}
+
+// A code's billing domain is a property of the PROCEDURE, not of the shared CBHPM code, whose
+// catalog specialty is inconsistent. The engine resolves normative rules by this domain, so every
+// calculation payload must be built from codes stamped here.
+export function withProcedureDomain(c: CBHPMCode, domain: ProcedureDetail["domain"]): CBHPMCode {
+  return domain ? { ...c, specialty: domain } : c;
+}
 
 // Mirrors the engine's rule resolution: the normative modifier wins over the catalog mode.
 export function supportsQuantity(c: Pick<CBHPMCode, "billing_mode" | "modifier">): boolean {

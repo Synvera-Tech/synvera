@@ -95,7 +95,7 @@ func makeGetProcedureHandler(repo repository.Repository) http.HandlerFunc {
 				Specialty:         generated.Specialty(c.Specialty),
 				LateralitySupport: c.LateralitySupport,
 			}
-			if m, ok := modifiers[c.Code]; ok && string(m.Specialty) == string(domain) {
+			if m, ok := modifiers.For(c.Code, models.Specialty(domain)); ok {
 				entry.Modifier = toModifierInfo(m)
 			}
 			codes = append(codes, entry)

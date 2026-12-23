@@ -122,3 +122,28 @@ func TestCalculateEndpoint_AnesthesiaAssistantForAN8(t *testing.T) {
 		t.Errorf("excluded assistant fee = %v, want 0", resp.AnesthesiaAssistantFee)
 	}
 }
+
+// SBN per-vessel angiography (Manual SBN 2018 p.99, "valor x4") is multiplied by the backend even
+// though the client sends PER_PROCEDURE.
+func TestCalculateEndpoint_AppliesSBNPerVesselRule(t *testing.T) {
+	mux := testMux(repository.NewFileRepository(), "user-calc-sbn")
+	qty := 4
+	w := postCalculateRequest(t, mux, generated.CalculateRequest{
+		SelectedCodes: []generated.SelectedCode{{
+			CbhpmCode: "4.08.12.04-9", Description: "Angiografia seletiva", Porte: "4C",
+			BillingMode: generated.BillingModePERPROCEDURE, Specialty: generated.NEUROSURGERY,
+			QuantitySelected: &qty,
+		}},
+		AccessRouteType: generated.Same,
+	})
+	if w.Code != http.StatusOK {
+		t.Fatalf("status %d: %s", w.Code, w.Body.String())
+	}
+	var resp generated.CalculateResponse
+	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if got := resp.CodeBreakdown[0]; got.QuantityMultiplier != 4 || got.AdjustedValue != got.BaseValue*4 {
+		t.Errorf("multiplier = %v, adjusted = %v (base %v), want ×4", got.QuantityMultiplier, got.AdjustedValue, got.BaseValue)
+	}
+}

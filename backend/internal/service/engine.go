@@ -40,7 +40,7 @@ func CalculateWithPortesAndModifiers(
 	accessRoute models.AccessRouteType,
 	adjustments []string,
 	porteValues map[string]float64,
-	modifiers map[string]models.CodeModifier,
+	modifiers models.CodeModifiers,
 	anestheticPortes map[string]int,
 	anesthesiaAssistant bool,
 ) models.CalculationResult {
@@ -60,7 +60,7 @@ func CalculateWithPortesModifiersAndAnesthesia(
 	accessRoute models.AccessRouteType,
 	adjustments []string,
 	porteValues map[string]float64,
-	modifiers map[string]models.CodeModifier,
+	modifiers models.CodeModifiers,
 	anestheticPortes map[string]int,
 	anesthesiaAssistant bool,
 	justification models.AnesthesiaAssistantJustification,
@@ -79,7 +79,7 @@ func CalculateAutomaticAuxiliaries(
 	accessRoute models.AccessRouteType,
 	adjustments []string,
 	porteValues map[string]float64,
-	modifiers map[string]models.CodeModifier,
+	modifiers models.CodeModifiers,
 	anestheticPortes map[string]int,
 	anesthesiaAssistant bool,
 	justification models.AnesthesiaAssistantJustification,
@@ -158,7 +158,7 @@ func Calculate(
 //     the via/laterality rules.
 func resolveCodeRules(
 	c models.SelectedCode,
-	modifiers map[string]models.CodeModifier,
+	modifiers models.CodeModifiers,
 ) (billingMode models.BillingMode, viaRule, lateralityRule string, decrementPct *float64) {
 	billingMode = c.BillingMode
 	if modifiers == nil {
@@ -168,7 +168,7 @@ func resolveCodeRules(
 		viaRule = viaRuleSpine50
 		lateralityRule = lateralityRuleNoDuplicate
 	}
-	if m, ok := modifiers[c.CBHPMCode]; ok && m.Specialty == c.Specialty {
+	if m, ok := modifiers.For(c.CBHPMCode, c.Specialty); ok {
 		billingMode = m.BillingMode
 		decrementPct = m.DecrementPct
 		if m.ViaRule != "" {
@@ -190,7 +190,7 @@ func calculate(
 	accessRoute models.AccessRouteType,
 	adjustments []string,
 	porteValues map[string]float64,
-	modifiers map[string]models.CodeModifier,
+	modifiers models.CodeModifiers,
 	anestheticPortes map[string]int,
 	anesthesiaAssistant bool,
 	justification models.AnesthesiaAssistantJustification,

@@ -103,6 +103,31 @@ type CodeModifier struct {
 	Confidence         string // CONFIRMED | INFERRED | WEAK
 }
 
+// CodeModifierKey identifies a normative rule. The same CBHPM code may carry different
+// rules per specialty (e.g. trigger-point infiltration in the spine and SBN manuals).
+type CodeModifierKey struct {
+	CBHPMCode string
+	Specialty Specialty
+}
+
+// CodeModifiers indexes normative rules by code and specialty.
+type CodeModifiers map[CodeModifierKey]CodeModifier
+
+// NewCodeModifiers indexes the given rules by their own code and specialty.
+func NewCodeModifiers(mods ...CodeModifier) CodeModifiers {
+	out := make(CodeModifiers, len(mods))
+	for _, m := range mods {
+		out[CodeModifierKey{CBHPMCode: m.CBHPMCode, Specialty: m.Specialty}] = m
+	}
+	return out
+}
+
+// For returns the rule for a code within a specialty. Rules never cross specialties.
+func (m CodeModifiers) For(code string, specialty Specialty) (CodeModifier, bool) {
+	mod, ok := m[CodeModifierKey{CBHPMCode: code, Specialty: specialty}]
+	return mod, ok
+}
+
 // AccessRouteType encodes the CBHPM 4.1/4.2 access route classification.
 type AccessRouteType string
 

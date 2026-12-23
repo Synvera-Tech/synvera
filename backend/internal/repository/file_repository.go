@@ -1,10 +1,12 @@
 package repository
 
 import (
+	"cmp"
 	"embed"
 	"encoding/json"
 	"fmt"
 	"log"
+	"maps"
 	"sort"
 	"strings"
 	"sync"
@@ -37,7 +39,7 @@ type flatEntry struct {
 }
 
 // codeModifierFile mirrors the embedded code_modifiers.json (ADR-005 source of truth).
-// source_document/source_version are file-level and applied to every row.
+// source_document/source_version are file-level defaults that a row may override.
 type codeModifierFile struct {
 	SourceDocument string `json:"source_document"`
 	SourceVersion  string `json:"source_version"`
@@ -50,6 +52,8 @@ type codeModifierFile struct {
 		DecrementPct       *float64 `json:"decrement_pct"`
 		MaxQuantity        *int     `json:"max_quantity"`
 		SupportedModifiers []string `json:"supported_modifiers"`
+		SourceDocument     string   `json:"source_document"`
+		SourceVersion      string   `json:"source_version"`
 		SourcePage         *int     `json:"source_page"`
 		SourceExcerpt      string   `json:"source_excerpt"`
 		Confidence         string   `json:"confidence"`
@@ -68,7 +72,7 @@ type FileRepository struct {
 	// keyed by CBHPM code. Loaded from the embedded code_modifiers.json so that
 	// FileRepository (dev/tests) and PostgresRepository (production) report the
 	// same normative data. Read-only; not consumed by the engine yet (stage N3).
-	codeModifiers map[string]models.CodeModifier
+	codeModifiers models.CodeModifiers
 
 	// anestheticPortes holds the per-code anesthetic porte (AN0–AN8), keyed by CBHPM
 	// code, loaded from the embedded anesthetic_portes.json (parity with Postgres).
@@ -139,10 +143,10 @@ func (r *FileRepository) GetAnestheticPortes() (map[string]int, error) {
 	return out, nil
 }
 
-// loadCodeModifiers parses the embedded code_modifiers.json into a map keyed by
-// CBHPM code. It panics on corruption because a malformed normative file is a fatal
+// loadCodeModifiers parses the embedded code_modifiers.json, indexed by code and specialty.
+// It panics on corruption because a malformed normative file is a fatal
 // misconfiguration, not a runtime error (mirrors the catalog loading contract).
-func loadCodeModifiers() map[string]models.CodeModifier {
+func loadCodeModifiers() models.CodeModifiers {
 	raw, err := codeModifiersFS.ReadFile("code_modifiers.json")
 	if err != nil {
 		log.Fatalf("repository: read embedded code modifiers: %v", err)
@@ -152,9 +156,9 @@ func loadCodeModifiers() map[string]models.CodeModifier {
 		log.Fatalf("repository: decode code modifiers: %v", err)
 	}
 
-	out := make(map[string]models.CodeModifier, len(file.Modifiers))
+	mods := make([]models.CodeModifier, 0, len(file.Modifiers))
 	for _, m := range file.Modifiers {
-		out[m.CBHPMCode] = models.CodeModifier{
+		mods = append(mods, models.CodeModifier{
 			CBHPMCode:          m.CBHPMCode,
 			Specialty:          models.Specialty(m.Specialty),
 			BillingMode:        models.BillingMode(m.BillingMode),
@@ -163,23 +167,19 @@ func loadCodeModifiers() map[string]models.CodeModifier {
 			DecrementPct:       m.DecrementPct,
 			MaxQuantity:        m.MaxQuantity,
 			SupportedModifiers: m.SupportedModifiers,
-			SourceDocument:     file.SourceDocument,
-			SourceVersion:      file.SourceVersion,
+			SourceDocument:     cmp.Or(m.SourceDocument, file.SourceDocument),
+			SourceVersion:      cmp.Or(m.SourceVersion, file.SourceVersion),
 			SourcePage:         m.SourcePage,
 			SourceExcerpt:      m.SourceExcerpt,
 			Confidence:         m.Confidence,
-		}
+		})
 	}
-	return out
+	return models.NewCodeModifiers(mods...)
 }
 
 // GetCodeModifiers returns a copy of the normative per-code modifier map.
-func (r *FileRepository) GetCodeModifiers() (map[string]models.CodeModifier, error) {
-	out := make(map[string]models.CodeModifier, len(r.codeModifiers))
-	for k, v := range r.codeModifiers {
-		out[k] = v
-	}
-	return out, nil
+func (r *FileRepository) GetCodeModifiers() (models.CodeModifiers, error) {
+	return maps.Clone(r.codeModifiers), nil
 }
 
 // buildIndex groups the flat entries by procedure_name, deduplicates CBHPM codes
