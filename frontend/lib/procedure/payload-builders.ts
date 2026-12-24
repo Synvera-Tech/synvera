@@ -85,16 +85,18 @@ export function supportsQuantity(c: Pick<CBHPMCode, "billing_mode" | "modifier">
 const ANGIOGRAPHY_PER_VESSEL_CODES = new Set(["4.08.12.04-9", "4.08.12.05-7"]);
 const CBHPM_MAX_ANGIOGRAPHY_VESSELS = 3;
 
-// Product choice to catch typing mistakes (40 instead of 4); not a limit from the manuals.
+// Product choices to catch typing mistakes (40 instead of 4); not limits from the manuals.
+// Spine is higher because long deformity constructs are legitimate: T2-L5 has 16 vertebrae.
 const HIGH_QUANTITY = 8;
+const HIGH_QUANTITY_SPINE = 17;
 
 // PT-BR advisory for an editable quantity, or null. It never changes or blocks the calculation.
-export function quantityWarning(c: Pick<CBHPMCode, "code" | "billing_mode" | "modifier">, quantity: number): string | null {
+export function quantityWarning(c: Pick<CBHPMCode, "code" | "billing_mode" | "specialty" | "modifier">, quantity: number): string | null {
   if (!supportsQuantity(c)) return null;
   const warnings: string[] = [];
   if (ANGIOGRAPHY_PER_VESSEL_CODES.has(c.code) && quantity > CBHPM_MAX_ANGIOGRAPHY_VESSELS)
     warnings.push("A CBHPM 2022 (p. 215) cita no máximo 3 vasos; o Manual da SBN usa 4 ou 6. Confirme antes de cobrar.");
-  if (quantity >= HIGH_QUANTITY) warnings.push("Quantidade alta. Confira se o número está correto.");
+  if (quantity >= (c.specialty === "SPINE" ? HIGH_QUANTITY_SPINE : HIGH_QUANTITY)) warnings.push("Quantidade alta. Confira se o número está correto.");
   return warnings.length > 0 ? warnings.join(" ") : null;
 }
 

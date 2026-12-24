@@ -101,20 +101,29 @@ test("angiography warns above the CBHPM vessel limit without blocking", async ({
   await expect(quantity).toHaveValue("4");
 });
 
-test("any editable quantity of 8 or more asks for confirmation", async ({ page }) => {
+test("high quantities ask for confirmation, from 8 in SBN and 17 in spine", async ({ page }) => {
   await page.goto("/procedure?q=Artrodese%20cervical%20anterior");
   await page.getByText("ARTRODESE CERVICAL ANTERIOR", { exact: false }).first().click();
   const quantity = page.getByLabel(`Quantidade de ${PER_SEGMENT}`);
   const warning = page.locator(`[id="code-qty-warning-${PER_SEGMENT}"]`);
-  await quantity.fill("7");
+  await quantity.fill("16");
   await expect(warning).toHaveCount(0);
   const recalculated = page.waitForResponse(
-    (r) => r.url().includes("/api/calculate") && (r.request().postData() ?? "").includes('"quantity_selected":8'),
+    (r) => r.url().includes("/api/calculate") && (r.request().postData() ?? "").includes('"quantity_selected":17'),
   );
-  await quantity.fill("8");
+  await quantity.fill("17");
   await expect(warning).toContainText("Quantidade alta");
   const line = (await (await recalculated).json()).code_breakdown.find(
     (c: { cbhpm_code: string }) => c.cbhpm_code === PER_SEGMENT,
   );
-  expect(line.quantity_multiplier).toBe(8);
+  expect(line.quantity_multiplier).toBe(17);
+
+  await page.goto("/procedure?q=Angiografia%20cerebral%20de%204%20vasos");
+  await page.getByText("ANGIOGRAFIA CEREBRAL DE 4 VASOS", { exact: false }).first().click();
+  const dressing = page.getByLabel("Quantidade de 3.01.01.23-9");
+  const dressingWarning = page.locator('[id="code-qty-warning-3.01.01.23-9"]');
+  await dressing.fill("7");
+  await expect(dressingWarning).toHaveCount(0);
+  await dressing.fill("8");
+  await expect(dressingWarning).toContainText("Quantidade alta");
 });

@@ -79,7 +79,7 @@ A quantidade começaria em 1. Nas demais fichas, o código continuaria ×1. Exce
 
 ## 4. Códigos que multiplicam em qualquer ficha
 
-**Já ligados em produção.** A quantidade começa em 1. Só os dois códigos de angiografia têm conflito conhecido entre os manuais (pergunta 8). A partir de 8, a tela pede para conferir o número; esse valor é uma escolha do produto, não um limite dos manuais. Confirme se cada regra está correta; se alguma não estiver, ela deve ser desligada.
+**Já ligados em produção.** A quantidade começa em 1. Só os dois códigos de angiografia têm conflito conhecido entre os manuais (pergunta 8). A partir de 8 (17 em coluna), a tela pede para conferir o número; esses valores são escolhas do produto, não limites dos manuais. Confirme se cada regra está correta; se alguma não estiver, ela deve ser desligada.
 
 | Código | Descrição | Multiplica por | SBN | Resposta |
 |---|---|---|---|---|
