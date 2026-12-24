@@ -38,6 +38,12 @@ def main() -> None:
     spine: list[dict] = json.loads(SPINE.read_text(encoding="utf-8"))
 
     # ── Idempotency: drop any previously merged spine rows ────────────────────
+    # Spine rows go back to the same position: the order of first appearance defines
+    # sbn_procedures.code, so SBN rows added after them must stay after them.
+    first_spine = next(
+        (i for i, row in enumerate(catalog) if row.get("specialty") == SPINE_SPECIALTY),
+        len(catalog),
+    )
     catalog = [row for row in catalog if row.get("specialty") != SPINE_SPECIALTY]
 
     # Index existing catalog by upper-cased name → ordered list of codes.
@@ -75,7 +81,7 @@ def main() -> None:
             })
         added += 1
 
-    merged = catalog + appended_rows
+    merged = catalog[:first_spine] + appended_rows + catalog[first_spine:]
     CATALOG.write_text(
         json.dumps(merged, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )

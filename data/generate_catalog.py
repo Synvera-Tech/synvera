@@ -137,6 +137,14 @@ def canonicalize_code(token: str) -> str | None:
     return f"{digits[0]}.{digits[1:3]}.{digits[3:5]}.{digits[5:7]}-{digits[7]}"
 
 
+# Code rows the SBN manual prints with an incomplete porte: (code, printed porte) → porte.
+# Any other row without a valid porte aborts the import instead of being dropped.
+PORTE_CORRECTIONS = {
+    ("3.14.01.23-6", "10"): "10B",  # p.50 (DVP); 10B on p.52 and in CBHPM 2022 p.134
+    ("1.01.05.07-7", ""): "2B",     # p.114; 2B on pp.113 and 115 and in CBHPM 2022 p.27
+}
+
+
 def split_code_line(line: str):
     # A CBHPM code row begins with a code-like token and ends with a porte.
     # The leading token is matched loosely (any digits/dots/dashes, no spaces)
@@ -144,7 +152,17 @@ def split_code_line(line: str):
     # instead of being silently discarded.
     match = re.match(r"\s*(\d[\d.\-]{6,16}\d)\s+(.+?)\s+(\d{1,2}[A-C])\s*$", line)
     if not match:
-        return None
+        partial = re.match(r"\s*(\d\.\d{2}\.\d{2}\.\d{2}-\d)\s+(.+?)(?:\s+(\d{1,2}))?\s*$", line)
+        if not partial:
+            return None
+        code, printed = partial.group(1), partial.group(3) or ""
+        if (code, printed) not in PORTE_CORRECTIONS:
+            raise ValueError(f"CBHPM code row without a valid porte: {line.strip()!r}")
+        return {
+            "cbhpm_code": code,
+            "description": normalize_pt_br(partial.group(2)),
+            "porte": PORTE_CORRECTIONS[(code, printed)],
+        }
     code = canonicalize_code(match.group(1))
     if code is None:
         # The line ends in a porte but the leading token is not a valid CBHPM

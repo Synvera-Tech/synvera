@@ -750,6 +750,15 @@
   },
   {
     "procedure_name": "DERIVAÇÃO VENTRÍCULO-PERITONEAL (DVP)",
+    "cbhpm_code": "3.14.01.23-6",
+    "description": "Sistema de derivação ventricular interna com válvula ou revisões",
+    "porte": "10B",
+    "num_auxiliaries": 2,
+    "billing_mode": "PER_PROCEDURE",
+    "laterality_support": false
+  },
+  {
+    "procedure_name": "DERIVAÇÃO VENTRÍCULO-PERITONEAL (DVP)",
     "cbhpm_code": "3.14.01.08-2",
     "description": "Implante de cateter intracraniano",
     "porte": "8A",
@@ -4861,6 +4870,15 @@
     "laterality_support": false
   },
   {
+    "procedure_name": "TUMORES COM LOCALIZAÇÃO POR ESTEREOTAXIA",
+    "cbhpm_code": "1.01.05.07-7",
+    "description": "Acompanhamento médico para transporte intra-hospitalar",
+    "porte": "2B",
+    "num_auxiliaries": 0,
+    "billing_mode": "PER_PROCEDURE",
+    "laterality_support": false
+  },
+  {
     "procedure_name": "DRENAGEM POR ESTEREOTAXIA",
     "cbhpm_code": "3.14.01.35-0",
     "description": "Implante de halo para radiocirurgia",
@@ -5647,7 +5665,7 @@
     "laterality_support": false
   },
   {
-    "procedure_name": "ESTIMULAÇÃO ELÉTRICA MEDULAR (Técnica por Laminectomia)",
+    "procedure_name": "ESTIMULAÇÃO ELÉTRICA MEDULAR – FASE DO IMPLANTE (Técnica por Laminectomia)",
     "cbhpm_code": "3.14.01.10-4",
     "description": "Implante de eletrodos medular ou cerebral",
     "porte": "10A",
@@ -5657,7 +5675,7 @@
     "laterality_support": false
   },
   {
-    "procedure_name": "ESTIMULAÇÃO ELÉTRICA MEDULAR (Técnica por Laminectomia)",
+    "procedure_name": "ESTIMULAÇÃO ELÉTRICA MEDULAR – FASE DO IMPLANTE (Técnica por Laminectomia)",
     "cbhpm_code": "3.07.15.19-9",
     "description": "Laminectomia ou laminotomia",
     "porte": "9C",
@@ -5667,7 +5685,7 @@
     "laterality_support": false
   },
   {
-    "procedure_name": "ESTIMULAÇÃO ELÉTRICA MEDULAR (Técnica por Laminectomia)",
+    "procedure_name": "ESTIMULAÇÃO ELÉTRICA MEDULAR – FASE DO IMPLANTE (Técnica por Laminectomia)",
     "cbhpm_code": "4.08.11.02-6",
     "description": "Radioscopia para acompanhamento de procedimento cirúrgico",
     "porte": "2B",
@@ -5677,7 +5695,7 @@
     "laterality_support": false
   },
   {
-    "procedure_name": "ESTIMULAÇÃO ELÉTRICA MEDULAR (Técnica por Laminectomia)",
+    "procedure_name": "ESTIMULAÇÃO ELÉTRICA MEDULAR – FASE DO IMPLANTE (Técnica por Laminectomia)",
     "cbhpm_code": "3.14.03.14-0",
     "description": "Implante de gerador para neuroestimulação",
     "porte": "8A",
@@ -5687,7 +5705,7 @@
     "laterality_support": false
   },
   {
-    "procedure_name": "ESTIMULAÇÃO ELÉTRICA MEDULAR (Técnica por Laminectomia)",
+    "procedure_name": "ESTIMULAÇÃO ELÉTRICA MEDULAR – FASE DO IMPLANTE (Técnica por Laminectomia)",
     "cbhpm_code": "4.01.03.43-9",
     "description": "Impedanciometria",
     "porte": "2B",
@@ -8473,6 +8491,16 @@
     "cbhpm_code": "2.02.02.09-1",
     "description": "Monitorização neurofisiológica intra-operatória em cirurgia espinhais e ortopedia",
     "porte": "11B",
+    "num_auxiliaries": 0,
+    "billing_mode": "PER_PROCEDURE",
+    "specialty": "SPINE",
+    "laterality_support": false
+  },
+  {
+    "procedure_name": "ARTRODESE CERVICAL ANTERIOR COM CORPECTOMIA",
+    "cbhpm_code": "4.08.11.02-6",
+    "description": "Radioscopia para acompanhamento de procedimento cirúrgico (por hora ou fração)",
+    "porte": "2B",
     "num_auxiliaries": 0,
     "billing_mode": "PER_PROCEDURE",
     "specialty": "SPINE",
@@ -13269,6 +13297,16 @@
     "laterality_support": false
   },
   {
+    "procedure_name": "DENERVAÇÃO DE FACETAS POR MÉTODO QUÍMICO",
+    "cbhpm_code": "4.08.11.02-6",
+    "description": "Radioscopia para acompanhamento de procedimento cirúrgico",
+    "porte": "2B",
+    "num_auxiliaries": 0,
+    "billing_mode": "PER_PROCEDURE",
+    "specialty": "SPINE",
+    "laterality_support": false
+  },
+  {
     "procedure_name": "ESTIMULAÇÃO ELÉTRICA MEDULAR E/OU DE NERVO PERIFÉRICO I (Técnica percutânea – Fase Teste)",
     "cbhpm_code": "3.14.01.10-4",
     "description": "Implante de eletrodos medular ou cerebral",
@@ -13469,6 +13507,16 @@
     "laterality_support": false
   },
   {
+    "procedure_name": "DISCECTOMIA PERCUTÂNEA",
+    "cbhpm_code": "4.08.11.02-6",
+    "description": "Radioscopia para acompanhamento de procedimento cirúrgico",
+    "porte": "2B",
+    "num_auxiliaries": 0,
+    "billing_mode": "PER_PROCEDURE",
+    "specialty": "SPINE",
+    "laterality_support": false
+  },
+  {
     "procedure_name": "DISCOGRAFIA LOMBAR",
     "cbhpm_code": "4.08.14.10-6",
     "description": "Discografia",
@@ -13586,6 +13634,36 @@
     "num_auxiliaries": 0,
     "billing_mode": "PER_PROCEDURE",
     "specialty": "SPINE",
+    "laterality_support": false
+  },
+  {
+    "procedure_name": "ESTIMULAÇÃO ELÉTRICA MEDULAR – FASE TESTE (Técnica por Laminectomia)",
+    "cbhpm_code": "3.14.01.10-4",
+    "description": "Implante de eletrodos medular ou cerebral",
+    "porte": "10A",
+    "num_auxiliaries": 2,
+    "specialty": "Neurocirurgia, Coluna Vertebral",
+    "billing_mode": "PER_PROCEDURE",
+    "laterality_support": false
+  },
+  {
+    "procedure_name": "ESTIMULAÇÃO ELÉTRICA MEDULAR – FASE TESTE (Técnica por Laminectomia)",
+    "cbhpm_code": "3.07.15.19-9",
+    "description": "Laminectomia ou laminotomia",
+    "porte": "9C",
+    "num_auxiliaries": 2,
+    "specialty": "Neurocirurgia, Coluna Vertebral",
+    "billing_mode": "PER_PROCEDURE",
+    "laterality_support": false
+  },
+  {
+    "procedure_name": "ESTIMULAÇÃO ELÉTRICA MEDULAR – FASE TESTE (Técnica por Laminectomia)",
+    "cbhpm_code": "4.08.11.02-6",
+    "description": "Radioscopia para acompanhamento de procedimento cirúrgico",
+    "porte": "2B",
+    "num_auxiliaries": 0,
+    "specialty": "Neurocirurgia, Coluna Vertebral",
+    "billing_mode": "PER_PROCEDURE",
     "laterality_support": false
   }
 ]
