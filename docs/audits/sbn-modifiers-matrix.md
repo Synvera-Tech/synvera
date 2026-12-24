@@ -71,6 +71,7 @@ Critério: CBHPM como base quando os manuais se contradizem e, na dúvida, não 
 | C6 | Gerador de neuroestimulação (3.14.03.14-0) | SBN p. 19: "pode ser multiplicado". Coluna p. 9: uma vez por cirurgia | Mantido ×1 |
 | C7 | Eletrodo profundo bilateral | SBN p. 119: alvos e ainda ×2. Contar cada lado como alvo dobraria a cobrança | Cada lado conta como um alvo; sem ×2 adicional |
 | C8 | Intensivista diarista (1.01.04.01-1) | SBN pp. 7 e 66: por dia. CBHPM 2022: "por turno e por paciente" | Por dia, como no SBN |
+| C9 | Angiografia por vaso (4.08.12.04-9 e 4.08.12.05-7) | SBN pp. 99–107: ×4 ou ×6. CBHPM p. 215, nota 10: "no máximo de 3 vasos" | Sem limite; aviso na tela a partir de 4 vasos. Pendente de decisão |
 
 ## D. Proposta para o backend
 

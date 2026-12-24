@@ -86,3 +86,44 @@ test("bilateral craniotomy bills the second side at the access-route rate", asyn
   );
   expect(line.laterality_multiplier).toBeCloseTo(second, 5);
 });
+
+// CBHPM 2022 p.215 cites at most 3 vessels, while the SBN manual bills x4: warn, never block.
+test("angiography warns above the CBHPM vessel limit without blocking", async ({ page }) => {
+  await page.goto("/procedure?q=Angiografia%20cerebral%20de%204%20vasos");
+  await page.getByText("ANGIOGRAFIA CEREBRAL DE 4 VASOS", { exact: false }).first().click();
+  const quantity = page.getByLabel("Quantidade de 4.08.12.04-9");
+  const warning = page.locator('[id="code-qty-warning-4.08.12.04-9"]');
+  await quantity.fill("3");
+  await expect(warning).toHaveCount(0);
+  await quantity.fill("4");
+  await expect(warning).toContainText("máximo 3 vasos");
+  await expect(warning).not.toContainText("Quantidade alta");
+  await expect(quantity).toHaveValue("4");
+});
+
+test("high quantities ask for confirmation, from 8 in SBN and 17 in spine", async ({ page }) => {
+  await page.goto("/procedure?q=Artrodese%20cervical%20anterior");
+  await page.getByText("ARTRODESE CERVICAL ANTERIOR", { exact: false }).first().click();
+  const quantity = page.getByLabel(`Quantidade de ${PER_SEGMENT}`);
+  const warning = page.locator(`[id="code-qty-warning-${PER_SEGMENT}"]`);
+  await quantity.fill("16");
+  await expect(warning).toHaveCount(0);
+  const recalculated = page.waitForResponse(
+    (r) => r.url().includes("/api/calculate") && (r.request().postData() ?? "").includes('"quantity_selected":17'),
+  );
+  await quantity.fill("17");
+  await expect(warning).toContainText("Quantidade alta");
+  const line = (await (await recalculated).json()).code_breakdown.find(
+    (c: { cbhpm_code: string }) => c.cbhpm_code === PER_SEGMENT,
+  );
+  expect(line.quantity_multiplier).toBe(17);
+
+  await page.goto("/procedure?q=Angiografia%20cerebral%20de%204%20vasos");
+  await page.getByText("ANGIOGRAFIA CEREBRAL DE 4 VASOS", { exact: false }).first().click();
+  const dressing = page.getByLabel("Quantidade de 3.01.01.23-9");
+  const dressingWarning = page.locator('[id="code-qty-warning-3.01.01.23-9"]');
+  await dressing.fill("7");
+  await expect(dressingWarning).toHaveCount(0);
+  await dressing.fill("8");
+  await expect(dressingWarning).toContainText("Quantidade alta");
+});

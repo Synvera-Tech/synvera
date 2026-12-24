@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Calculator, Check, Route, X } from "lucide-react";
+import { AlertTriangle, Calculator, Check, Route, X } from "lucide-react";
 import type { CBHPMCode, AccessRouteType } from "@/lib/procedure/types";
-import { selectedQuantity, quantityLabel, supportsQuantity } from "@/lib/procedure/payload-builders";
+import { selectedQuantity, quantityLabel, quantityWarning, supportsQuantity } from "@/lib/procedure/payload-builders";
 import { cn } from "@/components/ui/utils";
 
 interface SelectedCodesPanelProps {
@@ -20,11 +20,13 @@ function QuantityInput({
   id,
   code,
   value,
+  describedBy,
   onChange,
 }: {
   id: string;
   code: string;
   value: number;
+  describedBy?: string;
   onChange: (quantity: number) => void;
 }) {
   const [draft, setDraft] = useState(String(value));
@@ -59,6 +61,7 @@ function QuantityInput({
       step={1}
       inputMode="numeric"
       aria-label={`Quantidade de ${code}`}
+      aria-describedby={describedBy}
       value={draft}
       onChange={handleChange}
       onBlur={handleBlur}
@@ -90,11 +93,12 @@ export function SelectedCodesPanel({
       <div className="mb-5 space-y-2">
         {allCbhpmCodes.map((c) => {
           const checked = selectedCodes.has(c.code);
+          const warning = checked ? quantityWarning(c, selectedQuantity(codeQuantities, c)) : null;
           return (
             <div
               key={c.code}
               className={cn(
-                "flex items-start gap-3 rounded-2xl border p-3 transition-colors",
+                "flex flex-wrap items-start gap-3 rounded-2xl border p-3 transition-colors",
                 checked
                   ? "selected-cbhpm-card"
                   : "border-stone-100 dark:border-stone-800 opacity-60",
@@ -146,6 +150,7 @@ export function SelectedCodesPanel({
                       <QuantityInput
                         id={`code-qty-${c.code}`}
                         code={c.code}
+                        describedBy={warning ? `code-qty-warning-${c.code}` : undefined}
                         value={selectedQuantity(codeQuantities, c)}
                         onChange={(qty) => onCodeQuantityChange(c.code, qty)}
                       />
@@ -172,6 +177,17 @@ export function SelectedCodesPanel({
                     <X size={14} />
                   </button>
                 </div>
+              )}
+
+              {warning && (
+                <p
+                  id={`code-qty-warning-${c.code}`}
+                  role="status"
+                  className="flex basis-full items-start gap-1.5 text-[12px] leading-snug text-amber-800 dark:text-amber-300"
+                >
+                  <AlertTriangle aria-hidden="true" size={14} className="mt-px shrink-0" />
+                  {warning}
+                </p>
               )}
             </div>
           );

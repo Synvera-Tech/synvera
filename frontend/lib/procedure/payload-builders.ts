@@ -80,6 +80,26 @@ export function supportsQuantity(c: Pick<CBHPMCode, "billing_mode" | "modifier">
   return QUANTITY_BILLING_MODES.has(c.modifier?.billing_mode ?? c.billing_mode ?? "PER_PROCEDURE");
 }
 
+// Selective catheter angiography. CBHPM 2022 p.215 (note 10) sets a maximum of 3 vessels, while the
+// SBN manual bills x4 or x6 (pp.99-107). Unresolved, so the user is warned and never blocked.
+const ANGIOGRAPHY_PER_VESSEL_CODES = new Set(["4.08.12.04-9", "4.08.12.05-7"]);
+const CBHPM_MAX_ANGIOGRAPHY_VESSELS = 3;
+
+// Product choices to catch typing mistakes (40 instead of 4); not limits from the manuals.
+// Spine is higher because long deformity constructs are legitimate: T2-L5 has 16 vertebrae.
+const HIGH_QUANTITY = 8;
+const HIGH_QUANTITY_SPINE = 17;
+
+// PT-BR advisory for an editable quantity, or null. It never changes or blocks the calculation.
+export function quantityWarning(c: Pick<CBHPMCode, "code" | "billing_mode" | "specialty" | "modifier">, quantity: number): string | null {
+  if (!supportsQuantity(c)) return null;
+  const warnings: string[] = [];
+  if (ANGIOGRAPHY_PER_VESSEL_CODES.has(c.code) && quantity > CBHPM_MAX_ANGIOGRAPHY_VESSELS)
+    warnings.push("A CBHPM 2022 (p. 215) cita no máximo 3 vasos; o Manual da SBN usa 4 ou 6. Confirme antes de cobrar.");
+  if (quantity >= (c.specialty === "SPINE" ? HIGH_QUANTITY_SPINE : HIGH_QUANTITY)) warnings.push("Quantidade alta. Confira se o número está correto.");
+  return warnings.length > 0 ? warnings.join(" ") : null;
+}
+
 // ── Code entry ───────────────────────────────────────────────────────────────
 
 export function buildCodeEntry(
