@@ -3,7 +3,7 @@
 **Data:** 2026-12-23
 **Situação em produção (2026-12-23):**
 
-- **Ligadas:** as 16 regras da seção 4, em que os manuais não divergem. A quantidade começa em 1 e o cirurgião informa o número. Foram ligadas por decisão do responsável do produto, **sem revisão clínica**.
+- **Ligadas:** as 16 regras da seção 4. Depois de ligadas, achou-se uma divergência em duas delas, as da angiografia (pergunta 8). A quantidade começa em 1 e o cirurgião informa o número. Foram ligadas por decisão do responsável do produto, **sem revisão clínica**.
 - **Desligadas, aguardando esta revisão:** as decisões da seção 1, as quantidades preenchidas da seção 2 e as regras por ficha da seção 3. Esses códigos são cobrados ×1, salvo a exceção indicada na seção 3 e os códigos da seção 2 que também estão na seção 4, em que a quantidade pode ser digitada.
 
 **Quem revisa:** um neurocirurgião com experiência em codificação.
@@ -22,6 +22,7 @@ São as mais importantes. O critério foi seguir a CBHPM quando há contradiçã
 | 5 | Radioscopia: como contar o tempo? | SBN p. 20: horas e frações do procedimento. CBHPM: por hora ou fração | Horas inteiras; fração conta como 1 | |
 | 6 | Intensivista diarista: por dia ou por turno? | SBN p. 7: por dia. CBHPM: por turno e por paciente | Por dia | |
 | 7 | Gerador de neuroestimulação: pode multiplicar? | SBN p. 19: pode, conforme o sistema de eletrodos. Manual de Coluna p. 9: uma vez por cirurgia | Sempre ×1 | |
+| 8 | Angiografia seletiva e superseletiva (4.08.12.04-9 e 4.08.12.05-7): quantos vasos podem ser cobrados? | CBHPM p. 215, nota 10: "incluem-se no máximo de 3 vasos". SBN pp. 99–107: ×4, ou ×6 na ficha de 6 vasos | **Já ligado:** aceita qualquer quantidade e avisa a partir de 4 vasos. A nota limita a cobrança a 3 vasos ou diz que o porte já inclui até 3? | |
 
 ## 2. Quantidades que já viriam preenchidas
 
@@ -76,9 +77,9 @@ A quantidade começaria em 1. Nas demais fichas, o código continuaria ×1. Exce
 | LESÃO TRAUMÁTICA DE NERVO PERIFÉRICO | 3.14.03.07-7 | nervo | 159 | |
 | LESÃO TRAUMÁTICA DE NERVO PERIFÉRICO | 3.14.03.27-1 | nervo | 159 | |
 
-## 4. Códigos que multiplicam em qualquer ficha, sem conflito entre os manuais
+## 4. Códigos que multiplicam em qualquer ficha
 
-**Já ligados em produção.** A quantidade começa em 1. Confirme se cada regra está correta; se alguma não estiver, ela deve ser desligada.
+**Já ligados em produção.** A quantidade começa em 1. Só os dois códigos de angiografia têm conflito conhecido entre os manuais (pergunta 8). A partir de 8, a tela pede para conferir o número; esse valor é uma escolha do produto, não um limite dos manuais. Confirme se cada regra está correta; se alguma não estiver, ela deve ser desligada.
 
 | Código | Descrição | Multiplica por | SBN | Resposta |
 |---|---|---|---|---|
