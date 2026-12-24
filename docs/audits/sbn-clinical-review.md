@@ -1,7 +1,11 @@
 # Revisão clínica — multiplicadores da SBN
 
 **Data:** 2026-12-23
-**Situação:** o código está publicado, mas as regras foram **retiradas do banco de produção** e aguardam esta revisão. Hoje esses códigos são cobrados ×1, salvo a exceção indicada na seção 3.
+**Situação em produção (2026-12-23):**
+
+- **Ligadas:** as 16 regras da seção 4, em que os manuais não divergem. A quantidade começa em 1 e o cirurgião informa o número. Foram ligadas por decisão do responsável do produto, **sem revisão clínica**.
+- **Desligadas, aguardando esta revisão:** as decisões da seção 1, as quantidades preenchidas da seção 2 e as regras por ficha da seção 3. Esses códigos são cobrados ×1, salvo a exceção indicada na seção 3 e os códigos da seção 2 que também estão na seção 4, em que a quantidade pode ser digitada.
+
 **Quem revisa:** um neurocirurgião com experiência em codificação.
 **Como responder:** marque Aprovo ou escreva a correção em cada item. "SBN" é o Manual da SBN de 2018 e "CBHPM" é a edição de 2022; os números são das páginas dos PDFs.
 
@@ -74,7 +78,7 @@ A quantidade começaria em 1. Nas demais fichas, o código continuaria ×1. Exce
 
 ## 4. Códigos que multiplicam em qualquer ficha, sem conflito entre os manuais
 
-A quantidade começaria em 1, exceto nas fichas da seção 2.
+**Já ligados em produção.** A quantidade começa em 1. Confirme se cada regra está correta; se alguma não estiver, ela deve ser desligada.
 
 | Código | Descrição | Multiplica por | SBN | Resposta |
 |---|---|---|---|---|
@@ -95,7 +99,7 @@ A quantidade começaria em 1, exceto nas fichas da seção 2.
 | 3.14.02.02-0 | Lesão de substância gelatinosa medular (DREZ) por radiofrequência | nível medular | 129 | |
 | 3.01.01.23-9 | Curativo especial sob anestesia - por unidade topográfica (UT) | unidade topográfica | 99 | |
 
-Também por alvo: localização estereotáxica 3.14.01.14-7 (SBN p. 19). A SBN e a CBHPM descrevem de forma invertida os códigos 3.14.01.13-9 e 3.14.01.14-7; confirme se cada um está na ficha certa.
+Ainda desligada, também por alvo: localização estereotáxica 3.14.01.14-7 (SBN p. 19). A SBN e a CBHPM descrevem de forma invertida os códigos 3.14.01.13-9 e 3.14.01.14-7; confirme se cada um está na ficha certa.
 
 ## 5. O que o sistema ainda não faz
 
@@ -110,7 +114,7 @@ Nome e CRM: ______________________  Data: ____/____/______
 
 ## Aviso aos usuários (rascunho)
 
-Enviar só depois da aprovação e antes de reativar as regras. Ajustar se alguma decisão mudar.
+Enviar só depois da aprovação e antes de ligar as regras que faltam. Ajustar se alguma decisão mudar.
 
 > **Assunto: mudança no cálculo de procedimentos por vaso, alvo, nervo, hora e dia**
 >
@@ -128,14 +132,19 @@ Enviar só depois da aprovação e antes de reativar as regras. Ajustar se algum
 >
 > Confira sempre a quantidade antes de compartilhar ou salvar um cálculo.
 
-## Reativação (equipe técnica)
+## Ativação das regras que faltam (equipe técnica)
 
-Se tudo for aprovado sem mudanças, reaplicar no Neon, nesta ordem. A tabela da migração 032 já existe.
+Se tudo for aprovado sem mudanças, reaplicar a migração 033 no Neon. As migrações 031 e 032 já estão aplicadas.
 
 ```bash
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction \
-  -f backend/db/migrations/031_seed_sbn_code_modifiers.sql \
   -f backend/db/migrations/033_seed_sbn_procedure_modifiers.sql
 ```
 
 Resultado esperado: 45 linhas em `cbhpm_code_modifiers` e 37 em `procedure_code_modifiers`. **Se alguma decisão mudar, não reaplicar:** é preciso antes uma nova migração com a correção.
+
+Para desligar as 16 regras já ativas, enquanto a 033 não for reaplicada:
+
+```sql
+DELETE FROM cbhpm_code_modifiers WHERE specialty = 'NEUROSURGERY';
+```
