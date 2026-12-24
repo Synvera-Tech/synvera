@@ -1,7 +1,7 @@
 # Matriz de Multiplicadores — Manual SBN de Neurocirurgia 2018
 
 **Data:** 2026-12-23
-**Status:** grupos A e B implementados (migrações 031–033). Os conflitos do grupo C foram resolvidos por recomendação técnica, delegada pelo responsável do produto em 2026-12-23. **Falta a revisão clínica.**
+**Status:** grupos A e B implementados (migrações 031–033). Os conflitos do grupo C foram resolvidos por recomendação técnica, delegada pelo responsável do produto em 2026-12-23. **Falta a revisão clínica.** Em produção, só as 16 regras da migração 031 estão ligadas; ver [sbn-clinical-review.md](sbn-clinical-review.md).
 **Fontes:** `data/raw_pdfs/` — Manual SBN 2018 (páginas "SBN"), CBHPM 2022 ("CBHPM") e Manual de Coluna 2025 ("Coluna").
 **Corrige:** a afirmação de que o Manual SBN não tem modificadores por código (`cbhpm-code-modifiers-matrix.md` §7, `procedure-domain-modifiers.md` e `CLAUDE.md`).
 
