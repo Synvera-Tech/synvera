@@ -1354,6 +1354,13 @@
         "porte": "11B",
         "sort_order": 8,
         "num_auxiliaries": 0
+      },
+      {
+        "code": "4.08.11.02-6",
+        "description": "Radioscopia para acompanhamento de procedimento cirúrgico (por hora ou fração)",
+        "porte": "2B",
+        "sort_order": 9,
+        "num_auxiliaries": 0
       }
     ],
     "anomalies": []
@@ -5271,6 +5278,13 @@
         "porte": "9C",
         "sort_order": 1,
         "num_auxiliaries": 1
+      },
+      {
+        "code": "4.08.11.02-6",
+        "description": "Radioscopia para acompanhamento de procedimento cirúrgico",
+        "porte": "2B",
+        "sort_order": 2,
+        "num_auxiliaries": 0
       }
     ],
     "anomalies": []
@@ -5562,6 +5576,13 @@
         "description": "Infiltração de ponto gatilho ou agulhamento seco (por músculo)",
         "porte": "3A",
         "sort_order": 4,
+        "num_auxiliaries": 0
+      },
+      {
+        "code": "4.08.11.02-6",
+        "description": "Radioscopia para acompanhamento de procedimento cirúrgico",
+        "porte": "2B",
+        "sort_order": 5,
         "num_auxiliaries": 0
       }
     ],

@@ -153,6 +153,9 @@ def parse_code_rows(rows: list[list[str | None]], anomalies: list[str]) -> list[
             for tok in LOOSE_CODE_RE.findall(first):
                 if not CODE_RE.match(tok):
                     anomalies.append(f"malformed code token: {tok!r}")
+            # Keep the code read so far: an unknown label may follow the last code row.
+            if current is not None:
+                codes.append(current)
             current = None
 
     if current is not None:

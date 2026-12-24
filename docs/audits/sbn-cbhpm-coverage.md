@@ -99,3 +99,33 @@ A investigação revelou um **segundo parser quebrado**, independente da causa r
 - `go test ./...` → **verde** (inclui novos testes de cobertura).
 - `npm run build` (frontend) → **sucesso** (nenhuma alteração de UI; build de sanidade).
 - Re-execução da auditoria de cobertura → **0 lacunas residuais**.
+
+---
+
+## Atualização de 2026-12-23: conferência completa e permanente
+
+A auditoria acima só recuperava códigos com pontuação malformada. Uma conferência das **221 fichas** (140 SBN e 81 de coluna) contra o catálogo achou mais seis faltas ou fusões, corrigidas na migração 034:
+
+| Fonte | Procedimento | Erro | Causa |
+|---|---|---|---|
+| SBN p. 50 | Derivação ventrículo-peritoneal (DVP) | faltava `3.14.01.23-6` (10B) | porte impresso "10", sem letra; o leitor descartava a linha |
+| SBN p. 114 | Tumores com localização por estereotaxia | faltava `1.01.05.07-7` (2B) | porte não impresso |
+| SBN pp. 132 e 133 | Estimulação medular por laminectomia | fases Teste e Implante juntas em um só procedimento | nome truncado na importação |
+| Coluna 2.13 | Artrodese cervical anterior com corpectomia | faltava `4.08.11.02-6` | o leitor perdia o último código em certas tabelas |
+| Coluna 8.3 | Denervação de facetas por método químico | faltava `4.08.11.02-6` | idem |
+| Coluna 8.11 | Discectomia percutânea | faltava `4.08.11.02-6` | idem |
+
+Os portes 10B e 2B vêm da CBHPM 2022 (pp. 134 e 27) e de outras fichas do próprio manual.
+
+### Como o erro é evitado agora
+
+1. `data/audit_catalog_coverage.py` lê os PDFs por um caminho independente dos importadores e compara códigos e portes nos dois sentidos. Ficha ou linha ilegível é erro, nunca é ignorada.
+2. O resultado fica em `backend/internal/repository/testdata/manual_sheets.json`, e `TestCatalogMatchesManualSheets` compara esse inventário com o catálogo em todo CI.
+3. Os importadores não descartam mais essas linhas: um código sem porte válido interrompe a importação da SBN.
+
+Depois de qualquer mudança no catálogo ou nos manuais, rodar `python3 data/audit_catalog_coverage.py`.
+
+### O que a conferência não garante
+
+- Ela prova que o catálogo é fiel ao que está **impresso** nas fichas. Não detecta erro do próprio manual, como os códigos trocados na ficha de coluna 7.2.
+- Três fichas de coluna têm os mesmos códigos de fichas da SBN e usam o porte da SBN, que é menor: visita hospitalar I e II (`1.01.02.01-9`, 2A em vez de 2B) e resposta de parecer I (`1.01.01.03-9`, 2B em vez de 2C). Falta decidir se devem ser separadas.

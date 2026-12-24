@@ -358,6 +358,10 @@ The **Manual de Diretrizes de Codificação em Cirurgia de Coluna Vertebral — 
 - Provenance lives in `sbn_procedures.source_document` / `source_version` (migration 026) and is exposed via `ProcedureDetail.source` (openapi). `specialty='SPINE'` is the source discriminator.
 - The import pipeline is: `data/parse_spine_manual.py` → `data/spine_procedures.json` → `data/merge_spine_into_catalog.py` → `procedures.json` → `data/generate_seed.py` → migration 003 → migration 026. All scripts are idempotent.
 - Any change touching the spine import (parser, merge, seed) **must re-run the coverage audit**. Do not accept a coverage regression: every fiche must reach 100% or be listed as an explicit exception with reason.
+- After **any** catalog change (SBN or spine), run `python3 data/audit_catalog_coverage.py`. It reconciles all 221
+  manual sheets with `procedures.json` and refreshes the inventory checked by `TestCatalogMatchesManualSheets`.
+  Never edit `manual_sheets.json` by hand. New SBN procedures go at the end of `procedures.json`: position defines
+  `sbn_procedures.code`.
 - `billing_mode` for spine fiches defaults to `PER_PROCEDURE` (multi-segment rules are prose, not auto-inferred). Porte is stored per mapping, so SBN/Coluna porte divergences for the same code are preserved, not overwritten.
 
 ---
